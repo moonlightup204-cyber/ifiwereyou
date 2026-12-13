@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لو كنت مكانك | If I Were You</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .bg-pattern {
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(20, 184, 166, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(59, 130, 246, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.08) 0%, transparent 45%);
+    }
+    .path-do {
+      background: linear-gradient(160deg, rgba(20, 184, 166, 0.12) 0%, rgba(15, 23, 42, 0.95) 50%);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+    .path-dont {
+      background: linear-gradient(160deg, rgba(59, 130, 246, 0.12) 0%, rgba(15, 23, 42, 0.95) 50%);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlide 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-pattern min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-blue-600 flex items-center justify-center shadow-lg shadow-teal-500/20 shrink-0">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="brandTitle" class="text-base sm:text-lg font-extrabold text-white truncate">لو كنت مكانك</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnLangToggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800/80 hover:bg-slate-700 text-teal-300 border border-slate-700 transition">
+          <i data-lucide="languages" class="w-4 h-4"></i>
+          <span id="langToggleLabel">EN</span>
+        </button>
+
+        <button id="btnResetChat" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4 text-teal-400"></i>
+          <span id="resetLabel" class="hidden sm:inline">محادثة جديدة</span>
+        </button>
+
+        <button id="btnHistory" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+          <span id="historyBtnLabel">السجل</span>
+          <span id="historyCount" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-200">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Auto-Responder Section -->
+    <section class="glass-card rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-teal-500/15 border border-teal-500/35 flex items-center justify-center shrink-0">
+            <i data-lucide="message-square-text" class="w-5 h-5 text-teal-400"></i>
+          </div>
+          <div>
+            <h2 id="botTitle" class="text-base sm:text-lg font-extrabold text-white">سؤالك بجواب</h2>
+            <p id="botSubtitle" class="text-xs text-slate-400">اكتب قرارك بالعربية أو الإنجليزية وسيتم الرد عليك فوراً بنفس اللغة</p>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-300 border border-teal-500/30">
+          <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+          <span id="onlineLabel">متصل الآن</span>
+        </span>
+      </div>
+
+      <!-- Chat Log -->
+      <div id="chatMessages" class="space-y-3 max-h-72 overflow-y-auto px-1"></div>
+
+      <!-- Quick Category Chips -->
+      <div class="space-y-2">
+        <p id="chooseTopicLabel" class="text-xs font-semibold text-slate-400">اختر موضوع القرار أو اكتب أي سؤال في بالك:</p>
+        <div id="categoryButtons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Input Form -->
+      <form id="autoResponderForm" class="flex flex-col sm:flex-row gap-3">
+        <div class="flex-1 relative">
+          <label for="userQuery" class="sr-only">Dilemma input</label>
+          <input
+            id="userQuery"
+            type="text"
+            maxlength="280"
+            placeholder="اكتب قرارك هنا... أو اسأل بالإنجليزية (e.g., Should I quit my job?)"
+            class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-white placeholder-slate-500 px-4 py-3 text-sm sm:text-base outline-none transition"
+          />
+        </div>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-l from-teal-500 to-blue-600 hover:from-teal-400 hover:to-blue-500 shadow-lg shadow-teal-500/20 transition active:scale-[0.98] shrink-0"
+        >
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="submitBtnLabel">اسأل</span>
+        </button>
+      </form>
+
+      <!-- Priority Toggle -->
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span id="priorityPrefix" class="text-xs text-slate-400 font-semibold">أولويتك الحالية:</span>
+        <button type="button" data-priority="balanced" class="priority-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-teal-500/20 border-teal-500/60 text-teal-200"></button>
+        <button type="button" data-priority="safety" class="priority-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800"></button>
+        <button type="button" data-priority="adventure" class="priority-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800"></button>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="hidden space-y-6 animate-fade-slide">
+
+      <!-- Result Header -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="resultCategory" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold"></span>
+            <span id="resultVariantBadge" class="px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30 font-semibold"></span>
+          </div>
+          <h3 id="resultTitle" class="text-lg sm:text-xl font-extrabold text-white"></h3>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnNextAngle" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-500/15 hover:bg-teal-500/25 text-teal-200 border border-teal-500/35 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-teal-400"></i>
+            <span id="nextAngleLabel">زاوية رد أخرى</span>
+          </button>
+          <button id="btnCopy" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            <i data-lucide="copy" class="w-4 h-4 text-blue-400"></i>
+            <span id="copyLabel">نسخ الرد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Scenarios -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Scenario 1: Do it -->
+        <article class="path-do rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-500/40 flex items-center justify-center">
+                  <i data-lucide="arrow-up-right" class="w-5 h-5 text-teal-400"></i>
+                </div>
+                <div>
+                  <span id="sc1Tag" class="text-xs font-bold text-teal-400">السيناريو الأول</span>
+                  <h4 id="sc1Title" class="text-lg font-extrabold text-white">حياتك لو عملتها</h4>
+                </div>
+              </div>
+              <span id="doBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-300 border border-teal-500/30"></span>
+            </div>
+
+            <p id="doSummary" class="p-3.5 rounded-xl bg-slate-900/65 border border-teal-500/20 text-sm sm:text-base font-bold text-teal-100 leading-relaxed"></p>
+
+            <div id="doTimelineBox" class="space-y-2.5 border-r-2 border-teal-500/40 pr-4">
+              <div>
+                <span class="tl-week text-xs font-bold text-teal-400">بعد أسبوع:</span>
+                <p id="doWeek" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-0.5"></p>
+              </div>
+              <div>
+                <span class="tl-months text-xs font-bold text-teal-400">بعد 6 شهور:</span>
+                <p id="doMonths" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-0.5"></p>
+              </div>
+              <div>
+                <span class="tl-years text-xs font-bold text-teal-400">بعد 3 سنين:</span>
+                <p id="doYears" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-0.5"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
+                <span class="pro-label font-bold text-emerald-300">أهم مكسب:</span>
+                <p id="doPro" class="text-slate-200 leading-relaxed"></p>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-1">
+                <span class="con-label font-bold text-rose-300">أكبر تحدي:</span>
+                <p id="doCon" class="text-slate-200 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <button id="chooseDoBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 transition flex items-center justify-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span id="chooseDoLabel">هختار المسار ده (هعملها)</span>
+          </button>
+        </article>
+
+        <!-- Scenario 2: Don't do it -->
+        <article class="path-dont rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center">
+                  <i data-lucide="shield" class="w-5 h-5 text-blue-400"></i>
+                </div>
+                <div>
+                  <span id="sc2Tag" class="text-xs font-bold text-blue-400">السيناريو الثاني</span>
+                  <h4 id="sc2Title" class="text-lg font-extrabold text-white">حياتك لو معملتهاش</h4>
+                </div>
+              </div>
+              <span id="dontBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30"></span>
+            </div>
+
+            <p id="dontSummary" class="p-3.5 rounded-xl bg-slate-900/65 border border-blue-500/20 text-sm sm:text-base font-bold text-blue-100 leading-relaxed"></p>
+
+            <div id="dontTimelineBox" class="space-y-2.5 border-r-2 border-blue-500/40 pr-4">
+              <div>
+                <span class="tl-week text-xs font-bold text-blue-400">بعد أسبوع:</span>
+                <p id="dontWeek" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-0.5"></p>
+              </div>
+              <div>
+                <span class="tl-months text-xs font-bold text-blue-400">بعد 6 شهور:</span>
+                <p id="dontMonths" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-0.5"></p>
+              </div>
+              <div>
+                <span class="tl-years text-xs font-bold text-blue-400">بعد 3 سنين:</span>
+                <p id="dontYears" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-0.5"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 space-y-1">
+                <span class="pro-label font-bold text-blue-300">أهم مكسب:</span>
+                <p id="dontPro" class="text-slate-200 leading-relaxed"></p>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-1">
+                <span class="con-label font-bold text-amber-300">أكبر تحدي:</span>
+                <p id="dontCon" class="text-slate-200 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <button id="chooseDontBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-blue-500/20 hover:bg-blue-500/30 text-blue-200 border border-blue-500/40 transition flex items-center justify-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span id="chooseDontLabel">هختار المسار ده (مش هعملها)</span>
+          </button>
+        </article>
+      </div>
+
+      <!-- Chart & Auto-Responder Interactive Follow-ups -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-400"></i>
+              <span id="chartTitle">مقارنة المؤشرات بين السيناريوهين</span>
+            </h4>
+            <span id="chartScaleLabel" class="text-xs text-slate-400">من 100</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="metricsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h4 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="headphones" class="w-4 h-4 text-teal-400"></i>
+              <span id="followupsTitle">ردود إضافية من المجيب الآلي</span>
+            </h4>
+            <p id="botAdviceText" class="text-sm text-slate-200 leading-relaxed"></p>
+            <div id="followupButtons" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div id="followupOutput" class="hidden p-3.5 rounded-xl bg-slate-900/85 border border-slate-700 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 max-h-[85vh] flex flex-col space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-amber-400"></i>
+          <span id="historyModalTitle">سجل ردود المجيب الآلي</span>
+        </h3>
+        <div class="flex items-center gap-2">
+          <button id="clearHistoryBtn" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">مسح الكل</button>
+          <button id="closeHistoryBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="historyList" class="flex-1 overflow-y-auto space-y-3 px-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-semibold shadow-xl"></div>
+
+  <script>
+    // ---- Bilingual UI Dictionary ----
+    const UI_TEXT = {
+      ar: {
+        brand: "لو كنت مكانك",
+        langToggle: "EN",
+        reset: "محادثة جديدة",
+        historyBtn: "السجل",
+        botTitle: "سؤالك بجواب",
+        botSubtitle: "اكتب قرارك بالعربية أو الإنجليزية وسيتم الرد عليك فوراً بنفس اللغة",
+        online: "متصل الآن",
+        chooseTopic: "اختر موضوع القرار أو اكتب أي سؤال في بالك:",
+        placeholder: "اكتب قرارك هنا... أو اسأل بالإنجليزية (e.g., Should I quit my job?)",
+        submit: "اسأل",
+        priorityPrefix: "أولويتك الحالية:",
+        priorities: {
+          balanced: "توازن بين الأمان والمغامرة",
+          safety: "الأمان والاستقرار أولاً",
+          adventure: "المغامرة والتغيير أولاً"
+        },
+        nextAngle: "زاوية رد أخرى",
+        copy: "نسخ الرد",
+        sc1Tag: "السيناريو الأول",
+        sc1Title: "حياتك لو عملتها",
+        sc2Tag: "السيناريو الثاني",
+        sc2Title: "حياتك لو معملتهاش",
+        week: "بعد أسبوع:",
+        months: "بعد 6 شهور:",
+        years: "بعد 3 سنين:",
+        pro: "أهم مكسب:",
+        con: "أكبر تحدي:",
+        chooseDo: "هختار المسار ده (هعملها)",
+        chooseDont: "هختار المسار ده (مش هعملها)",
+        chartTitle: "مقارنة المؤشرات بين السيناريوهين",
+        chartScale: "من 100",
+        chartLabels: ["السعادة", "المغامرة", "الاستقرار", "النمو", "راحة البال"],
+        chartDo: "لو عملتها",
+        chartDont: "لو معملتهاش",
+        followupsTitle: "ردود إضافية من المجيب الآلي",
+        followups: {
+          plan: "خطة بديلة آمنة",
+          go: "إمتى أقول أه؟",
+          wait: "إمتى أستنى؟",
+          risk: "أكبر غلطة تتجنبها",
+          firstStep: "أول خطوة النهارده"
+        },
+        historyTitle: "سجل ردود المجيب الآلي",
+        clearAll: "مسح الكل",
+        emptyHistory: "السجل فاضي حالياً.",
+        view: "عرض",
+        botName: "المجيب الآلي",
+        youName: "أنت",
+        welcome: "أهلاً بيك! أنا المجيب الآلي لموقع «لو كنت مكانك». اكتب قرارك بالعربي أو الإنجليزي وهرد عليك فوراً بسيناريو لو عملتها ولو معملتهاش.",
+        angleLabel: (i, total) => `زاوية ${i} من ${total}`,
+        classifiedMsg: (cat) => `تم تصنيف قرارك ضمن «${cat}». جهزتلك تحت سيناريو لو عملتها وسيناريو لو معملتهاش مع عدة زوايا للرد.`,
+        emptyInputToast: "اكتب قرارك أو اختر موضوع من الأزرار الأول",
+        angleToast: "تم عرض زاوية رد أخرى لنفس القرار",
+        priorityToast: "تم تحديث توصية المجيب الآلي حسب أولويتك",
+        copiedToast: "تم نسخ الرد بنجاح!",
+        clearedToast: "تم مسح السجل",
+        chooseDoMsg: "اختيار جريء! افتكر تبدأ بأصغر خطوة عملية النهارده.",
+        chooseDontMsg: "اختيار متزن! الحفاظ على استقرارك الحالي قرار ذكي لحد ما تجهز أكثر.",
+        chooseDoToast: "تم تسجيل ميلك لسيناريو: لو عملتها",
+        chooseDontToast: "تم تسجيل ميلك لسيناريو: لو معملتهاش"
+      },
+      en: {
+        brand: "If I Were You",
+        langToggle: "عربي",
+        reset: "New Chat",
+        historyBtn: "History",
+        botTitle: "Interactive Auto-Responder",
+        botSubtitle: "Type your dilemma in Arabic or English and get an instant response in your language",
+        online: "Online Now",
+        chooseTopic: "Pick a decision topic or type your own question:",
+        placeholder: "Type your dilemma here... (e.g., Should I quit my job and start a business?)",
+        submit: "Ask Auto-Responder",
+        priorityPrefix: "Current priority:",
+        priorities: {
+          balanced: "Balance Safety & Adventure",
+          safety: "Safety & Stability First",
+          adventure: "Adventure & Change First"
+        },
+        nextAngle: "Another Angle",
+        copy: "Copy Result",
+        sc1Tag: "Scenario 1",
+        sc1Title: "Life If You Do It",
+        sc2Tag: "Scenario 2",
+        sc2Title: "Life If You Don't",
+        week: "After 1 week:",
+        months: "After 6 months:",
+        years: "After 3 years:",
+        pro: "Biggest Gain:",
+        con: "Biggest Challenge:",
+        chooseDo: "I'd pick this path (Do It)",
+        chooseDont: "I'd pick this path (Skip It)",
+        chartTitle: "Life Metrics Comparison",
+        chartScale: "Out of 100",
+        chartLabels: ["Happiness", "Adventure", "Stability", "Growth", "Peace of Mind"],
+        chartDo: "If You Do It",
+        chartDont: "If You Don't",
+        followupsTitle: "More Auto-Responder Insights",
+        followups: {
+          plan: "Safe Backup Plan",
+          go: "When to Say Yes?",
+          wait: "When to Wait?",
+          risk: "Biggest Mistake to Avoid",
+          firstStep: "First Step Today"
+        },
+        historyTitle: "Auto-Responder History",
+        clearAll: "Clear All",
+        emptyHistory: "No saved decisions yet.",
+        view: "View",
+        botName: "Auto-Responder",
+        youName: "You",
+        welcome: "Welcome! I'm the If I Were You Auto-Responder. Ask your dilemma in English or Arabic and I'll instantly map out both paths for you.",
+        angleLabel: (i, total) => `Angle ${i} of ${total}`,
+        classifiedMsg: (cat) => `Classified under "${cat}". Here are both timelines—if you do it vs. if you don't—with multiple angles below.`,
+        emptyInputToast: "Please type your dilemma or pick a topic first",
+        angleToast: "Switched to another response angle",
+        priorityToast: "Updated advice based on your priority",
+        copiedToast: "Copied scenarios to clipboard!",
+        clearedToast: "History cleared",
+        chooseDoMsg: "Bold choice! Remember to start with one small practical step today.",
+        chooseDontMsg: "Grounded choice! Protecting your stability until you're ready is smart.",
+        chooseDoToast: "Selected path: Do It",
+        chooseDontToast: "Selected path: Skip It"
+      }
+    };
+
+    const CATEGORIES = [
+      { id: "career_quit", ar: "الاستقالة والمشروع", en: "Quit & Startup", sampleAr: "أسيب شغلي الحالي وأبدأ مشروعي الخاص؟", sampleEn: "Should I quit my job and start my own business?" },
+      { id: "career_switch", ar: "تغيير المجال / عرض شغل", en: "Job Offer / Career Switch", sampleAr: "أقبل عرض شغل جديد في شركة تانية ولا أفضل في مكاني؟", sampleEn: "Should I accept a new job offer or stay at my current company?" },
+      { id: "travel_work", ar: "السفر للعمل", en: "Work Abroad", sampleAr: "أسافر أشتغل بره مصر ولا أفضل جنب أهلي؟", sampleEn: "Should I move abroad for work or stay close to family?" },
+      { id: "travel_study", ar: "السفر للدراسة / منحة", en: "Study Abroad", sampleAr: "أسافر أدرس في منحة بره ولا أكمل هنا؟", sampleEn: "Should I apply for a scholarship abroad or study locally?" },
+      { id: "love_confess", ar: "الاعتراف والارتباط", en: "Love & Confession", sampleAr: "أعترف بمشاعري لحد قريب مني ولا أسكت؟", sampleEn: "Should I confess my feelings to someone close or stay silent?" },
+      { id: "love_breakup", ar: "الاستمرار أو الانفصال", en: "Stay or Break Up", sampleAr: "أنهي علاقة متعبة نفسياً ولا أديها فرصة تانية؟", sampleEn: "Should I end a draining relationship or give it another chance?" },
+      { id: "finance_buy", ar: "شراء كبير / قسط", en: "Big Purchase / Loan", sampleAr: "أشتري عربية بالتقسيط ولا أستنى شوية؟", sampleEn: "Should I buy a car on installments or wait?" },
+      { id: "finance_invest", ar: "الاستثمار والادخار", en: "Invest vs Save Cash", sampleAr: "أستثمر فلوسي في مشروع أو ذهب ولا أسيبها كاش؟", sampleEn: "Should I invest my savings or keep them in cash?" },
+      { id: "learning_skill", ar: "تعلم مهارة جديدة", en: "Learn a New Skill", sampleAr: "أبدأ أتعلم برمجة أو تسويق من الصفر؟", sampleEn: "Should I start learning coding from scratch?" },
+      { id: "learning_degree", ar: "ماجستير أو تغيير كلية", en: "Master's / Change Major", sampleAr: "أقدم على ماجستير ولا أركز في الخبرة العملية؟", sampleEn: "Should I pursue a master's degree or focus on work experience?" },
+      { id: "health_habit", ar: "الصحة والعادات", en: "Health & Habits", sampleAr: "ألتزم بنظام رياضي ودايت وأغير يومي؟", sampleEn: "Should I commit to a strict workout and diet routine?" },
+      { id: "social_family", ar: "الأسرة والاستقلال", en: "Move Out / Boundaries", sampleAr: "أسكن لوحدي قريب من الشغل ولا أفضل مع أهلي؟", sampleEn: "Should I move out and live on my own or stay with family?" }
+    ];
+
+    // Helper to build rich bilingual category objects concisely
+    function makeVariant(arDo, arDont, enDo, enDont, mDo, mDont) {
+      return {
+        ar: {
+          do: { badge: arDo[0], summary: arDo[1], week: arDo[2], months: arDo[3], years: arDo[4], pro: arDo[5], con: arDo[6], metrics: mDo },
+          dont: { badge: arDont[0], summary: arDont[1], week: arDont[2], months: arDont[3], years: arDont[4], pro: arDont[5], con: arDont[6], metrics: mDont }
+        },
+        en: {
+          do: { badge: enDo[0], summary: enDo[1], week: enDo[2], months: enDo[3], years: enDo[4], pro: enDo[5], con: enDo[6], metrics: mDo },
+          dont: { badge: enDont[0], summary: enDont[1], week: enDont[2], months: enDont[3], years: enDont[4], pro: enDont[5], con: enDont[6], metrics: mDont }
+        }
+      };
+    }
+
+    const RESPONSE_RULES = {
+      career_quit: {
+        title: { ar: "الاستقالة وبدء مشروع خاص", en: "Quitting Job & Starting a Business" },
+        variants: [
+          makeVariant(
+            ["ريادة واستقلال", "هتدخل في اختبار حقيقي لإرادتك؛ أول شهور مضغوطة مالياً، لكن بتبني كيان باسمك وقابل يكبر أضعاف الراتب.", "حماس رهيب في أول يومين، يعقبه قلق خفيف بالليل وأنت بتراجع حساباتك.", "بتكتشف إن التسويق والبيع أصعب من الفكرة، وبتبدأ تكسب أول عملاء حقيقيين.", "يا إما بقى عندك بيزنس مستقر، يا إما خرجت بخبرة سوقية تخليك مطلوب في أي شركة.", "حرية وقتك وبناء كيان خاص بدون سقف للدخل.", "انقطاع الراتب الثابت وتحمل كل المخاطر لوحدك."],
+            ["أمان وظيفي", "راتبك نازل في ميعاده وحياتك منظمة، لكن شغفك ممكن يقل مع الوقت وكل ما تشوف حد بدأ مشروعه هتقول يا ريتني.", "راحة نفسية فورية إنك بعدت عن قلق السوق.", "قدرة واضحة على الادخار وسداد التزاماتك بهدوء.", "استقرار مادي جيد ومكانة وظيفية محترمة، مع فضول تجاه حلمك المؤجل.", "راتب مضمون وإجازات واضحة وراحة بال.", "سقف محدود للدخل وتأجيل طموحك الشخصي."],
+            ["Entrepreneurship", "You'll enter a real test of grit; the first months are financially tight, but you're building something with uncapped upside.", "Huge excitement in the first 48 hours, followed by late-night budget checks.", "You learn sales and marketing matter more than the idea itself and land your first clients.", "Either you run a thriving business or walk away with elite market experience.", "Full ownership of your time and uncapped income.", "No guaranteed paycheck and carrying all the risk."],
+            ["Job Security", "Your paycheck arrives on time and life stays predictable, though curiosity about what could have been lingers.", "Instant relief from avoiding market uncertainty.", "Steady savings and calm bill payments, with occasional routine boredom.", "Solid financial stability and seniority, plus a quiet wonder about your postponed dream.", "Predictable income, paid leave, and peace of mind.", "Capped income growth and delayed personal ambition."],
+            [85, 94, 54, 95, 60], [68, 30, 88, 58, 84]
+          ),
+          makeVariant(
+            ["انطلاقة سريعة", "هتتعلم في 6 شهور اللي ما اتعلمتوش في 3 سنين وظيفة؛ السوق هيعلمك الصبر والمرونة بسرعة.", "تنظيم أوراقك وتجهيز أول نموذج مبدئي لشغلك بحماس عالي.", "تحديات سيولة بسيطة في الشهر التالت، بتعديها بشراكة ذكية أو عميل كبير.", "بتتحول من موظف لصاحب قرار، وتفكيرك في الفلوس والفرص بيتغير تماماً.", "تطور سريع جداً في شخصيتك ومهارات الإدارة.", "ساعات عمل أطول في البداية مقارنة بالوظيفة."],
+            ["خطوة محسوبة", "هتكسب وقت إضافي تجهز فيه نفسك وتجمع رأس مال أكبر، بشرط ما تنساش الفكرة جوه زحمة الشغل.", "رجوع لروتينك العادي مع قرار سري إنك تجهز خطتك بهدوء.", "تجميع مبلغ كويس يزود أمانك المادي قبل أي مغامرة مستقبلية.", "أنت في منطقة أمان قوية، بس محتاج تحارب الكسل عشان تفضل تتطور.", "تراكم مدخرات بدون خسائر مفاجئة.", "احتمال ضياع الفرصة لو السوق اتشبع."],
+            ["Fast Track", "You'll learn in 6 months what takes 3 years in a corporate job; the market teaches resilience fast.", "Setting up your workspace and shipping your first prototype.", "A cash-flow crunch in month 3 that pushes you to land a key client.", "You evolve from employee to decision-maker with a sharper eye for opportunity.", "Rapid personal growth and leadership skills.", "Longer working hours early on."],
+            ["Calculated Patience", "You buy extra time to save capital and prepare quietly—as long as the idea doesn't fade in daily routine.", "Returning to your routine while secretly drafting your business plan.", "Building a solid financial cushion before taking any leap.", "Strong financial safety, though you must guard against comfort.", "Growing savings with zero sudden losses.", "Risk of missing the market window."],
+            [82, 92, 58, 96, 56], [70, 28, 90, 55, 86]
+          ),
+          makeVariant(
+            ["تجربة الشغف", "حتى لو المشروع احتاج تغيير مسار بعد سنة، إحساس إنك حاولت بنفسك هيشيل من على قلبك ثقل التردد.", "إحساس بالحرية إنك أخيراً بتشتغل لحلمك مش لحلم غيرك.", "مواجهة أول انتقادات أو رفض من السوق، وده بيصقل فكرتك ويقويها.", "بقيت أجرأ بكتير في قراراتك وعارف قيمة وقتك ومجهودك.", "الرضا النفسي عن المحاولة وعدم الندم.", "ضغط نفسي مؤقت لو النتائج اتأخرت شوية."],
+            ["استقرار الأسرة", "لو عندك التزامات أسرية تقيلة، بقاءك في الشغل هيحمي بيتك من أي هزة مفاجئة.", "اطمئنان عائلتك إن الدخل مستمر بدون مغامرات غير محسوبة.", "تركيز في ترقية أو زيادة سنوية تحسن وضعك في نفس المكان.", "حياة هادية ومتوقعة، مع إمكانية عمل مشروع صغير مع شريك.", "حماية التزامات البيت والأقساط.", "الإحساس أحياناً إنك محبوس في روتين."],
+            ["Passion Bet", "Even if you pivot after a year, knowing you tried removes the weight of regret forever.", "Fresh freedom knowing every hour builds your own vision.", "Early market rejection refines your product into something people actually want.", "You become bolder and deeply aware of your own value.", "Zero regret and high self-respect.", "Temporary stress if traction takes longer."],
+            ["Family Shield", "If you carry heavy family obligations, staying protects your household from sudden shocks.", "Your family feels secure knowing steady income continues.", "Focusing on a raise or promotion to improve stability.", "Calm, predictable life with room for a low-risk side partnership.", "Protects household bills and commitments.", "Occasional feeling of being boxed in."],
+            [86, 90, 52, 92, 65], [72, 25, 92, 54, 88]
+          ),
+          makeVariant(
+            ["بناء شبكة علاقات", "كصاحب مشروع، هتتعرف على مستثمرين وشركاء وعملاء يفتحولك أبواب ما كنتش تعرف إنها موجودة.", "تواصل يومي مع ناس في نفس مجالك لجمع النصائح والفرص.", "أول تعاون أو شراكة بتضاعف وصولك للسوق.", "سمعتك المهنية بقت أصل حقيقي يجيبلك شغل لوحدها.", "علاقات قوية وفرص توسع غير متوقعة.", "الحاجة لمهارات تفاوض وإقناع مستمرة."],
+            ["تجنب الفوضى", "البقاء في وظيفة منظمة بيريحك من ملاحقة العملاء وتحصيل الفواتير ومشاكل الضرائب.", "التركيز على مهامك الواضحة بس بدون صداع إداري.", "انفصال تام بين وقت الشغل ووقت الراحة بعد ما تروح البيت.", "توازن ممتاز بين حياتك الشخصية وشغلك.", "مفيش صداع فواتير أو إدارة موظفين.", "الاعتماد الكامل على صاحب العمل."],
+            ["Network Builder", "Running your own venture puts you in rooms with partners and clients you'd never meet as staff.", "Reaching out daily to peers and mentors for feedback.", "Your first strategic partnership doubles your reach.", "Your reputation becomes an asset that attracts deals.", "High-value network and unexpected doors.", "Constant need to pitch and negotiate."],
+            ["Zero Admin Stress", "Staying employed spares you chasing invoices, taxes, and vendor headaches.", "Focusing strictly on your role with clear boundaries.", "Clean separation between work hours and evening rest.", "Great work-life balance without founder burnout.", "No payroll or client-chasing stress.", "Full reliance on one employer."],
+            [84, 89, 56, 93, 62], [71, 26, 89, 56, 87]
+          ),
+          makeVariant(
+            ["شغل مرن / فريلانس", "لو مشروعك خدمة أو مهارة، تقدر تشتغل من أي مكان وتختار العملاء اللي يريحوك.", "تجهيز بورتفوليو احترافي وأول عرض سعر.", "أول عميل دولي يدفعلك أضعاف الساعة في الوظيفة.", "حرية جغرافية ومالية حقيقية.", "التحكم في جدولك ومكان شغلك.", "تذبذب المواسم بين شهور زحمة وشهور هادية."],
+            ["روتين آمن", "الوظيفة بتحميك من قلق الشهر الفاضي وبتضمنلك تأمين صحي واجتماعي.", "شعور بالأمان في بداية كل شهر.", "استفادة من مزايا الشركة والتدريبات المجانية.", "تدرج وظيفي مستقر ومضمون.", "مزايا وتأمينات واستقرار.", "الالتزام بمواعيد حضور وانصراف ثابتة."],
+            ["Flexible Freedom", "If your business is skill-based, you can work from anywhere and pick your own clients.", "Polishing your portfolio and sending your first proposals.", "Landing your first international client at a much higher rate.", "True geographic and financial flexibility.", "Control over your schedule and rates.", "Seasonal ups and downs in workload."],
+            ["Steady Benefits", "Employment shields you from dry months and keeps health coverage and benefits intact.", "Peace of mind at the start of every month.", "Making use of company perks and paid training.", "Predictable ladder and retirement benefits.", "Benefits, insurance, and steady pay.", "Fixed schedule and rigid hours."],
+            [87, 88, 60, 91, 68], [70, 28, 91, 57, 85]
+          ),
+          makeVariant(
+            ["اختبار السوق", "أول سنة هي سنة التعلّم؛ اللي بيكمل بعد أول مطب هو اللي بيكسب السوق كله.", "تقسيم الميزانية لأقل تكلفة ممكنة عشان النفس الطويل.", "تعديل المنتج بناءً على كلام الناس الفعلي مش تخمينك.", "نضج تجاري يخليك تدير أي مشروع بعد كده بثقة.", "مرونة ذهنية وقدرة على حل الأزمات.", "تغيير الخطط أكتر من مرة قبل الاستقرار."],
+            ["التركيز في المسار الحالي", "تقدر تستثمر طاقتك في إنك تبقى مدير أو شريك جوه شركتك الحالية بدل ما تبدأ من الصفر.", "طلب مسؤوليات أكبر لزيادة قيمتك في الشركة.", "وصول لمنصب إشرافي براتب أعلى.", "قيادة فريق كبير بدون مخاطرة برأس مالك.", "ترقية داخلية بدون مخاطرة مالية.", "البقاء تحت إدارة وقرارات غيرك."],
+            ["Market Testing", "Year one is pure learning; those who survive the first dip often own the niche.", "Running lean to extend your runway as long as possible.", "Pivoting based on real customer feedback.", "Sharp commercial instincts you'll keep for life.", "Crisis-solving agility and grit.", "Multiple plan adjustments before settling."],
+            ["Internal Climb", "You can channel that energy into becoming a senior leader inside your current company.", "Volunteering for high-visibility projects.", "Stepping into a management role with higher pay.", "Leading teams without risking personal capital.", "Internal promotion with zero capital risk.", "Still subject to upper management decisions."],
+            [83, 91, 55, 94, 61], [73, 30, 89, 64, 83]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: ما تسيبش شغلك فجأة؛ اشتغل على المشروع بالليل 3 شهور وجرب تبيع لأول 5 عملاء الأول.", safety: "بما إن أولويتك الأمان: ابني صندوق طوارئ يكفي مصاريف 6 شهور كاملة قبل ما تقدم استقالتك.", adventure: "بما إن أولويتك التغيير: حدد تاريخ خروج واضح بعد 60 يوم وجهز خطة تسويق من النهارده." },
+          en: { balanced: "Auto-Responder suggests: Don't quit cold turkey—build nights/weekends for 3 months and land your first 5 paying clients first.", safety: "Since safety is your priority: Build a 6-month emergency fund before handing in your resignation.", adventure: "Since change is your priority: Set a clear 60-day exit date and start marketing today." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: خد إجازة أسبوعين وجرب تطلق المشروع بشكل مصغر تشوف رد فعل السوق.", go: "قول أه لو معاك مصاريف 6 شهور متوفرة، وعندك أول عملاء مستعدين يدفعوا.", wait: "استنى لو ديونك الشهرية عالية ومفيش أي مدخرات تسندك لو المشروع اتأخر.", risk: "أكبر غلطة تتجنبها: إنك تصرف كل رأس المال على الديكور والموقع قبل ما تتأكد إن في ناس بتشتري.", firstStep: "أول خطوة النهارده: اكتب قائمة بأول 10 عملاء محتملين وكلم 3 منهم تعرض عليهم خدمتك." },
+          en: { plan: "Backup Plan: Take 2 weeks of leave and launch a tiny MVP to test real demand.", go: "Say yes if you have 6 months of runway and early customers ready to pay.", wait: "Wait if you have heavy monthly debt and zero emergency savings.", risk: "Biggest mistake: Spending all your cash on branding/office before proving anyone will buy.", firstStep: "First step today: List 10 potential customers and pitch 3 of them." }
+        }
+      },
+
+      career_switch: {
+        title: { ar: "تغيير المجال أو قبول عرض عمل جديد", en: "Career Switch or New Job Offer" },
+        variants: [
+          makeVariant(
+            ["قفزة مهنية", "الانتقال لمكان أو مجال جديد هيكسر الجمود ويزود خبرتك وسقف مرتبك أسرع بكتير من البقاء في مكانك.", "رهبة البدايات والتعرف على فريق جديد وثقافة شغل مختلفة.", "تأقلمت وبقيت تثبت نفسك، ولاحظت فرق واضح في مهاراتك أو دخلك.", "سيرتك الذاتية بقت أقوى بكتير وفرصك في السوق اتضاعفت.", "نمو أسرع في الراتب والخبرة والتعرف على ناس جدد.", "فترة اختبار 3 شهور محتاجة مجهود مضاعف لإثبات نفسك."],
+            ["منطقة مريحة", "في مكانك الحالي أنت عارف كل الناس والنظام ومرتاح، بس الزيادة والتطور هيكونوا أبطأ.", "استمرار الراحة النفسية مع فريقك اللي متعود عليه.", "نفس المهام ونفس الراتب تقريباً، مع شوية تفكير في العرض اللي فات.", "أقدمية عالية في مكانك، بس ممكن تلاقي السوق بره سبقك في مهارات جديدة.", "أمان وظيفي وعلاقات راسخة في شركتك.", "بطء تطور الراتب والمسمى الوظيفي."],
+            ["Career Leap", "Moving to a new role breaks stagnation and accelerates your pay and skills faster than staying put.", "First-week jitters learning new tools and team dynamics.", "You hit your stride and notice a real jump in capability and income.", "Your resume becomes far more competitive across the market.", "Faster salary growth and fresh experience.", "90-day probation requires extra effort to prove yourself."],
+            ["Comfort Zone", "You know the people and systems where you are, though growth and raises will move slower.", "Immediate comfort with familiar colleagues.", "Same tasks and similar pay, with occasional thoughts about the offer you passed.", "High seniority at your firm, though external market skills may move faster.", "Strong job security and established trust.", "Slower compensation and title progression."],
+            [83, 82, 74, 92, 68], [69, 34, 84, 56, 85]
+          ),
+          makeVariant(
+            ["تحدي جديد", "تغيير المجال في أوله بيخوف لأنك بتبدأ من درجة أقل، لكن بعد سنة بتشكر نفسك إنك لحقت المستقبل.", "إحساس إنك مبتدئ تاني، وده شعور طبيعي ومؤقت جداً.", "خبرتك القديمة بتساعدك تتميز عن باقي المبتدئين في المجال الجديد.", "جمعت بين مجالين، وده خلاك عملة نادرة في سوق العمل.", "دخول مجال حديث ليه مستقبل ونمو كبير.", "تنازل مؤقت في الراتب أو اللقب الوظيفي في الأول."],
+            ["تخصص عميق", "هتكمل في مجالك الحالي وتبقى خبير فيه، بس لازم تطور أدواتك عشان ما تتهزمش قدام التكنولوجيا.", "توفير مجهود البداية من الصفر والتركيز في شغلك الحالي.", "تعمق أكتر في تخصصك الحالي مع محاولة طلب ترقية.", "استقرار ممتاز كخبير، بشرط إن مجالك يفضل مطلوب.", "استغلال سنوات خبرتك بدون ما تبدأ من الصفر.", "ملل محتمل لو مش بتحب طبيعة شغلك الحالي."],
+            ["Fresh Pivot", "Switching fields feels scary at first, but in a year you'll be glad you caught the wave.", "Feeling like a beginner again—completely normal and temporary.", "Your past experience helps you stand out among other newcomers.", "Combining two domains makes you rare and highly employable.", "Entering a high-growth future-proof field.", "Temporary dip in title or pay early on."],
+            ["Deep Mastery", "You stay in your lane and become a go-to expert, provided you keep updating your tools.", "Saving the energy of starting from zero.", "Deepening your niche while pushing for a senior promotion.", "Strong stability as a specialist if demand holds.", "Leveraging years of built-up expertise.", "Possible burnout if you dislike the daily work."],
+            [80, 88, 66, 95, 64], [71, 30, 86, 62, 82]
+          ),
+          makeVariant(
+            ["فرصة ذهبية", "الشركة الجديدة هتفتحلك شبكة علاقات جديدة ومستوى احترافية أعلى يرفع قيمتك في السوق.", "تجهيز أوراق الاستقالة بود واحترام، واستقبال ترحيب في المكان الجديد.", "اندمجت في المشاريع الجديدة وحسيت بتقدير مادي ومعنوي أفضل.", "القرار ده بقى نقطة انطلاق لمناصب قيادية أكبر.", "بيئة عمل جديدة تحفزك ترجع شغفك.", "ترك صحابك في الشغل القديم."],
+            ["ولاء واستقرار", "هتحافظ على وضعك المضمون وصحابك، وممكن تستخدم العرض إنك تفاوض شركتك الحالية على زيادة.", "حديث صريح مع مديرك عن رغبتك في التطوير أو زيادة الراتب.", "لو استجابوا لطلبك هترتاح؛ لو لأ هتندم إنك ما مشيتش.", "استقرار طويل في نفس المؤسسة مع نمو تدريجي هادي.", "عدم المجازفة ببيئة عمل مستقرة.", "احتمال إن الشركة الحالية ما تقدرش قيمتك."],
+            ["Golden Upgrade", "The new company brings stronger standards and a network that raises your market value.", "Leaving gracefully and getting a warm welcome on day one.", "Diving into exciting projects with better recognition.", "This move becomes the springboard to leadership roles.", "Energizing environment that revives your drive.", "Leaving behind close work friends."],
+            ["Loyalty & Leverage", "You keep your safe seat and can use the offer to negotiate a raise where you are.", "An honest talk with your manager about growth and pay.", "If they match it, you win stability; if not, frustration grows.", "Long-term tenure with steady, modest raises.", "Zero risk of a bad new boss.", "Current firm may only value you under pressure."],
+            [84, 78, 78, 90, 72], [66, 28, 85, 54, 80]
+          ),
+          makeVariant(
+            ["استعادة الشغف", "تغيير البيئة بيشيل الصدأ والملل وبيرجعلك حماسك للإنجاز والابتكار.", "طاقة عالية وحب استطلاع في تعلم نظام الشغل الجديد.", "أفكارك الجديدة بتلاقي ترحيب لأنك جاي من بره بعين مختلفة.", "ترقية سريعة أو انتقال لمشروع أكبر.", "تجديد الطاقة النفسية والمهنية.", "تعب التأقلم مع مواعيد أو مكان أبعد."],
+            ["توازن مع الحياة", "مكانك الحالي مريح ومقاس على حياتك؛ ممكن تستغل وقتك الفاضي في تطوير نفسك بره الشغل.", "الحفاظ على هدوء يومك ومشاويرك القريبة.", "تطوير مهارة جانبية بالليل بدون ضغط شغل جديد.", "حياة متزنة ومريحة بعيد عن توتر التغيير.", "راحة يومية ووقت مضمون للأسرة.", "بطء التقدم المهني داخل الشركة."],
+            ["Revived Drive", "A new environment shakes off burnout and brings back your curiosity to create.", "High energy learning new workflows.", "Your fresh outside perspective earns quick praise.", "Fast-tracked into bigger initiatives.", "Renewed motivation and momentum.", "Adjusting to a new commute or routine."],
+            ["Life Balance", "Your current setup fits your life; you can use spare hours to grow outside work.", "Keeping your easy commute and predictable schedule.", "Learning a side skill in the evenings without job stress.", "Balanced life without transition anxiety.", "Guaranteed family time and low stress.", "Slower internal career trajectory."],
+            [85, 80, 75, 89, 73], [72, 26, 86, 60, 87]
+          ),
+          makeVariant(
+            ["مرتب أعلى", "زيادة الدخل هتحللك ضغوط مالية كتير وتسمحلك تحوش أو تستثمر بشكل أسرع.", "احتفال صغير بأول مرتب جديد وترتيب خطة ادخار.", "تحسن ملموس في مستوى معيشتك أو سداد التزاماتك.", "بناء قاعدة مالية أقوى بكتير في 3 سنين.", "قفزة مادية مباشرة وملموسة.", "ضغط توقعات أعلى مقابل الراتب الأكبر."],
+            ["أمان الأولوية", "الفلوس مش كل حاجة لو المكان الجديد ضاغط؛ مكانك الحالي بيديك راحة بال تستاهل.", "تقدير قيمة الهدوء النفسي في شغلك الحالي.", "استمرار حياتك بدون سهر أو ضغط إضافي.", "صحة نفسية أحسن وعلاقات مستقرة.", "بيئة عمل صحية ومضمونة.", "تأخر تحقيق أهداف مالية كبيرة."],
+            ["Pay Boost", "Higher pay relieves financial pressure and lets you save or invest much faster.", "Celebrating your first upgraded paycheck.", "Noticeably better lifestyle and faster debt payoff.", "Significantly stronger net worth in 3 years.", "Immediate financial upgrade.", "Higher expectations tied to higher pay."],
+            ["Peace Over Pay", "Money isn't everything if the new place is toxic; your current peace has real value.", "Appreciating a healthy, low-drama workplace.", "Evenings free without overtime pressure.", "Better mental health and steady energy.", "Known, healthy team culture.", "Slower wealth accumulation."],
+            [82, 76, 82, 86, 69], [71, 25, 84, 55, 88]
+          ),
+          makeVariant(
+            ["مرونة العمل", "لو العرض الجديد ريموت أو هجين، هتكسب ساعات يومياً كانت بتضيع في المواصلات.", "توفير ساعتين يومياً من أول أسبوع.", "استغلال الوقت الموفر في صحتك أو أهلك.", "جودة حياة أعلى وإنتاجية ممتازة.", "توفير وقت ومجهود المواصلات.", "احتياج لانضباط ذاتي في الشغل من البيت."],
+            ["حضور وتفاعل", "الشغل من المكتب مع ناس متعود عليهم بيديك ونس وتواصل مباشر.", "قعدة القهوة الصباحية مع زملاء بتحبهم.", "تعاون سريع ومباشر في المهام.", "علاقات زمالة طويلة الأمد.", "تواصل إنساني مباشر وواضح.", "ضياع وقت في الزحمة اليومية."],
+            ["Remote Perks", "If the new role is remote or hybrid, you reclaim hours lost to commuting every day.", "Saving 2 hours daily from week one.", "Using reclaimed time for health or family.", "Higher quality of life with strong output.", "Reclaimed time and lower daily costs.", "Requires strong self-discipline at home."],
+            ["In-Person Bond", "Working alongside familiar colleagues gives daily energy and instant collaboration.", "Morning coffee chats with trusted coworkers.", "Quick face-to-face problem solving.", "Deep, lasting workplace friendships.", "Direct human connection.", "Daily commute time and fatigue."],
+            [86, 75, 78, 88, 80], [70, 28, 85, 58, 82]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: قارن بين المكانين في 3 حاجات: الراتب الصافي، مديرك المباشر، وهتتعلم إيه جديد خلال سنة.", safety: "بما إن أولويتك الأمان: اسأل ناس شغالين في الشركة الجديدة عن استقرارها قبل ما تسيب مكانك.", adventure: "بما إن أولويتك التغيير: لو الفرق في الراتب أو التعلم أكتر من 25%، انقل فوراً." },
+          en: { balanced: "Auto-Responder suggests: Compare both roles on 3 things—net pay, your direct manager, and what you'll learn in 12 months.", safety: "Since safety is your priority: Ask current or past employees about stability before resigning.", adventure: "Since change is your priority: If the pay or learning jump is 25%+, make the move." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: اطلب مقابلة غير رسمية مع الفريق الجديد أو اسأل موظف سابق هناك قبل التوقيع.", go: "قول أه لو الشركة سمعتها كويسة والزيادة المادية أو الخبرة واضحة من أول يوم.", wait: "استنى لو العقد فيه بنود غامضة أو المكان الجديد معروف بتسريح الموظفين بسرعة.", risk: "أكبر غلطة تتجنبها: إنك تسيب شركتك الحالية بمشاكل؛ اخرج دايماً بأسلوب راقي.", firstStep: "أول خطوة النهارده: اكتب جدول مقارنة من عمودين بين وضعك الحالي والفرصة الجديدة بالأرقام." },
+          en: { plan: "Backup Plan: Ask for an informal chat with a future teammate before signing.", go: "Say yes if the company has solid reviews and clear growth from day one.", wait: "Wait if the contract has vague terms or high turnover.", risk: "Biggest mistake: Burning bridges on your way out—always leave gracefully.", firstStep: "First step today: Make a 2-column pros/cons sheet with exact numbers." }
+        }
+      },
+
+      travel_work: {
+        title: { ar: "السفر للعمل أو الهجرة", en: "Working Abroad or Relocating" },
+        variants: [
+          makeVariant(
+            ["انفتاح عالمي", "الغربة هتعلمك الاعتماد الكامل على النفس وتفتحلك أبواب دخل وفرص ما كانتش متاحة محلياً.", "انبهار بالنظام الجديد مع شوية توتر وأنت بتظبط السكن والأوراق.", "كونت دايرة معارف صغيرة وبقيت تدير مصاريفك وتبعت لأهلك وتطمنهم.", "حرية مالية أكبر وخبرة دولية، مع حنين دايم للمة البيت.", "دخل أقوى وبناء مستقبل مادي أسرع.", "البعد عن الأهل والوحدة في المناسبات."],
+            ["دفء الأهل", "هتفضل وسط أهلك وأصحابك في كل لحظة مهمة، وهتحتاج تدور على دخل أفضل محلياً أو ريموتلي.", "قعدة دافية مع العيلة تحسسك إن وجودك وسطهم بالدنيا.", "راحة نفسية واجتماعية، مع شوية مقارنة لما تشوف صور صحابك بره.", "ترابط عائلي قوي، ولو طورت مهاراتك ممكن تشتغل ريموتلي بالدولار.", "وجودك الدائم وسط أهلك وشبكة أمانك الاجتماعية.", "فرص مالية أبطأ مقارنة بالسوق الخارجي."],
+            ["Global Leap", "Living abroad builds total self-reliance and unlocks income opportunities unavailable locally.", "Excitement over the new city mixed with housing and paperwork stress.", "You build a small circle, manage your budget, and send support home.", "Stronger financial freedom and global experience, with occasional homesickness.", "Higher income and faster wealth building.", "Distance from family during holidays."],
+            ["Family Warmth", "You stay present for every family milestone, though you'll need to hunt for remote or higher local pay.", "Warm family gatherings that remind you why home matters.", "Emotional comfort, with brief comparisons when friends post abroad.", "Deep family roots—and remote work can still bring global pay.", "Constant family support and belonging.", "Slower financial upside locally."],
+            [80, 94, 74, 93, 58], [74, 34, 76, 64, 86]
+          ),
+          makeVariant(
+            ["سفر مؤقت بهدف", "لو رايح سنتين تجمع مبلغ وتاخد خبرة وترجع، هترجع أقوى بكتير وأسبق من أقرانك.", "تركيز عالي في الشغل وتوفير كل قرش للهدف اللي سافرت عشانه.", "رصيدك بيزيد وخطتك بتتحقق خطوة بخطوة.", "رجعت أو استقريت بره وأنت معاك أمان مادي يريحك باقي حياتك.", "تحقيق أهداف مادية في سنتين كانت هتاخد 10 سنين.", "ضغط الشغل والبعد المؤقت عن الراحة."],
+            ["بناء محلي", "هتستثمر وجودك في بلدك وتبني علاقات ومشاريع على أرضك من غير ما تبدأ من الصفر بره.", "تقفيل ملف السفر والتركيز في تحسين شغلك الحالي هنا.", "بداية مشاريع أو شراكات محلية بتعوضك عن فكرة السفر.", "اسمك وعلاقاتك في بلدك بقوا رأس مال حقيقي ليك.", "مفيش غربة ولا تعب بداية في بلد غريب.", "تأثر الدخل بتقلبات الاقتصاد المحلي."],
+            ["Targeted Stint", "Going for 2 years to save capital and gain experience puts you years ahead on your return.", "Laser focus at work, saving every extra dollar toward your goal.", "Your savings grow steadily and the plan clicks.", "You return or settle with a strong financial cushion for life.", "Achieving 10-year financial goals in 2 years.", "Heavy workload and temporary sacrifice."],
+            ["Local Roots", "You invest in your home turf, building relationships and ventures without starting over.", "Closing the travel chapter and doubling down locally.", "Launching local partnerships that rival overseas pay.", "Your local network becomes real equity.", "No culture shock or starting from scratch.", "Exposure to local economic swings."],
+            [82, 90, 82, 90, 62], [72, 32, 78, 66, 84]
+          ),
+          makeVariant(
+            ["هجرة وتأسيس", "التأقلم في بلد جديد في أول سنة صعب، لكنه بيأسس حياة مستقرة وخدمات ممتازة ليك ولأسرتك.", "تحدي اللغة والإجراءات الحكومية الجديدة خطوة بخطوة.", "حسيت بالنظام والأمان والعدالة في الشغل والحياة اليومية.", "اندماج كامل وإقامة دائمة أو جنسية تفتحلك العالم كله.", "جودة حياة عالية ومستقبل منظم.", "تغير الثقافة وصعوبة الزيارات المتكررة للأهل."],
+            ["جذور وانتماء", "الحياة وسط ثقافتك ولغتك وناسك ليها طعم تاني ما بيتعوضش بفلوس.", "ارتياح إنك في مكان فاهم فيه كل حاجة والناس شبهك.", "حضور كل أفراح ومناسبات صحابك وعيلتك.", "سلام نفسي وانتماء حقيقي لمكانك.", "الدفء الاجتماعي والقرب من الوالدين.", "الاحتياج لمجهود مضاعف لتحسين مستوى المعيشة."],
+            ["Permanent Move", "Year one is tough, yet it builds a structured life and top-tier services for your future.", "Tackling language and local bureaucracy step by step.", "Appreciating order, fairness, and daily predictability.", "Full integration and residency that opens global doors.", "High quality of life and long-term security.", "Cultural distance and fewer family visits."],
+            ["Belonging", "Living in your own language and culture carries a warmth money can't replace.", "Ease of navigating a familiar world.", "Never missing a friend's wedding or family event.", "Deep sense of belonging and peace.", "Closeness to aging parents and friends.", "Working harder to raise living standards."],
+            [81, 95, 78, 92, 65], [75, 28, 75, 60, 88]
+          ),
+          makeVariant(
+            ["اكتشاف الذات", "السفر لوحدك بيكشفلك قد إيه أنت قوي وقادر تتصرف في أصعب المواقف.", "أول أسبوع بتتصرف في كل حاجة بنفسك من الألف للياء.", "بقيت أهدى وأحكم في التعامل مع الأزمات.", "شخصية قيادية ومرنة تقدر تعيش وتنجح في أي مكان.", "نضج سريع وثقة عالية بالنفس.", "لحظات تعب لما تمرض لوحدك في الأول."],
+            ["أمان الدعم", "وجود أهلك جنبك وقت التعب أو الأزمات نعمة بتخليك تعدي أي مطب بسرعة.", "اطمئنان إن في ضهر بيسندك في أي وقت.", "تعاون يومي مع العيلة في تفاصيل الحياة.", "استقرار عاطفي وحياة دافية.", "سند فوري في الأوقات الصعبة.", "تأخر اختبار الاعتماد الكلي على النفس."],
+            ["Self-Discovery", "Living solo abroad reveals how resourceful and resilient you truly are.", "Handling every single detail on your own from day one.", "Becoming calmer and sharper under pressure.", "An adaptable leader who can thrive anywhere.", "Rapid maturity and self-confidence.", "Tough moments when falling sick alone."],
+            ["Support Net", "Having family nearby during tough weeks helps you bounce back fast.", "Knowing someone always has your back.", "Sharing daily responsibilities with loved ones.", "Emotional grounding and warmth.", "Immediate help in emergencies.", "Fewer tests of total independence."],
+            [83, 92, 70, 95, 60], [74, 26, 80, 62, 87]
+          ),
+          makeVariant(
+            ["تطوير مهني سريع", "العمل في شركات دولية بيحط على سيرتك الذاتية ختم ثقة يخلي كل الشركات تتمنى توظفك.", "تعلم معايير شغل عالمية وأدوات حديثة.", "ترقية أو زيادة سنوية محترمة بالعملة الصعبة.", "خبرة دولية تفتحلك مناصب عليا في أي دولة.", "أعلى معايير الاحترافية والدخل.", "منافسة قوية في بيئة الشغل."],
+            ["نمو هادي", "تقدر تطور مستواك من خلال كورسات دولية وشغل أونلاين وأنت في بلدك.", "تقديم على وظائف ريموتلي من البيت.", "جمع بين الدخل الأجنبي ومصاريف المعيشة المحلية.", "حياة مريحة بدخل ممتاز من غير غربة.", "الربح بالدولار والعيش وسط أهلك.", "منافسة عالية على الوظائف عن بُعد."],
+            ["Global Resume", "Working at international firms stamps your CV with credibility worldwide.", "Mastering global standards and modern workflows.", "Strong raises in hard currency.", "Executive-level opportunities anywhere.", "Top-tier professionalism and pay.", "High performance pressure."],
+            ["Remote Arbitrage", "You can earn globally while living locally by targeting remote international roles.", "Applying for remote jobs from home.", "Earning strong currency with local living costs.", "Comfortable lifestyle without leaving home.", "Global income plus family closeness.", "Competitive remote job market."],
+            [84, 89, 80, 94, 64], [78, 40, 82, 74, 86]
+          ),
+          makeVariant(
+            ["تجربة لا تُنسى", "حتى لو رجعت بعد سنة، هتبقى شفت العالم وكونت ذكريات وحكايات تعيش معاك العمر كله.", "تصوير كل مكان جديد واستكشاف شوارع وثقافات مختلفة.", "تغير نظرتك للحياة وبقيت أوسع أفقاً وأقل تعصباً.", "قصص وخبرات تخلي شخصيتك غنية ومميزة.", "ذكريات وتجارب حياة استثنائية.", "صرف جزء من المدخرات على السفر والاستكشاف."],
+            ["توفير طاقة البداية", "هتوفر تعب الفيزا والإجراءات والبحث عن سكن وتوجه طاقتك مباشرة لأهدافك هنا.", "توجيه كل وقتك وميزانيتك لمشروعك أو شغلك هنا.", "إنجاز ملموس في بلدك بدون تشتت الغربة.", "استقرار مبكر وبناء بيت وأسرة في مكانك.", "بداية أسرع بدون عوائق الإجراءات.", "شعور بالفضول تجاه السفر أحياناً."],
+            ["Unforgettable Journey", "Even if you return after a year, you'll carry stories and perspective for life.", "Exploring new neighborhoods and cultures every weekend.", "Broadened worldview and deeper empathy.", "A rich life story that shapes who you become.", "Once-in-a-lifetime memories.", "Higher early expenses exploring."],
+            ["Zero Friction", "You skip visa stress and apartment hunting, putting 100% energy into local goals.", "Directing all time and savings into local growth.", "Tangible milestones at home without relocation lag.", "Settling down earlier in your own space.", "No visa or relocation headaches.", "Lingering curiosity about living abroad."],
+            [85, 93, 72, 91, 63], [73, 28, 79, 63, 85]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: سافر بعقد واضح وهدف زمني (سنتين مثلاً) وبعدها قيّم هل تكمل ولا ترجع.", safety: "بما إن أولويتك الأمان: ما تسافرش على وعد شفهي؛ لازم عقد موثق وتغطية للسكن والتأمين.", adventure: "بما إن أولويتك التغيير: الغربة في سن الشباب فرصة دهبية تبني بيها شخصيتك ومستقبلك." },
+          en: { balanced: "Auto-Responder suggests: Go with a written contract and a 2-year checkpoint to decide whether to stay or return.", safety: "Since safety is your priority: Never relocate on a verbal promise—require a signed contract and housing/health coverage.", adventure: "Since change is your priority: Working abroad is a golden window to grow fast and see the world." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: دور على شغل عن بُعد مع شركات خارجية وأنت في بيتك لمدة 6 شهور الأول.", go: "قول أه لو الراتب صافي بعد السكن والضرائب هيوفرلك مبلغ كويس كل شهر.", wait: "استنى لو العقد مش واضح أو التكاليف الأولية للسفر هتغرقك في ديون.", risk: "أكبر غلطة تتجنبها: إنك تسافر بدون خطة سكن أول شهر أو تصدق وسطاء غير موثوقين.", firstStep: "أول خطوة النهارده: احسب تكلفة المعيشة الحقيقية في البلد دي وقارنها بالراتب المعروض." },
+          en: { plan: "Backup Plan: Try landing a remote role with an overseas company for 6 months first.", go: "Say yes if net pay after rent and taxes leaves healthy monthly savings.", wait: "Wait if the contract is vague or upfront moving costs put you in debt.", risk: "Biggest mistake: Moving without first-month housing secured or trusting unverified agents.", firstStep: "First step today: Calculate real rent, tax, and living costs vs. the offered salary." }
+        }
+      },
+
+      travel_study: {
+        title: { ar: "السفر للدراسة أو المنح", en: "Studying Abroad or Scholarships" },
+        variants: [
+          makeVariant(
+            ["آفاق أكاديمية", "الدراسة بره بتجمع بين الشهادة القوية وتجربة الحياة المستقلة؛ هترجع بعقلية مختلفة تماماً.", "انبهار بالجامعة والمكتبات ونظام الدراسة المختلف.", "صحاب من كل جنسيات العالم وتطور رهيب في لغتك وثقتك بنفسك.", "شهادة دولية تفتحلك أبواب شغل عالمية أو مناصب بحثية مرموقة.", "تعليم متطور وشبكة علاقات دولية.", "ضغط المذاكرة مع الشغل الجزئي."],
+            ["استمرار محلي", "هتوفر غربة ومصاريف السفر وتكمل دراستك أو شغلك هنا بأمان وهدوء.", "راحة إنك بتكمل في بيئة عارفها ووسط أهلك.", "توفير وقت التأقلم والتركيز في الشغل المحلي.", "تدرج طبيعي في مكانك بدون ما تقطع علاقتك بسوق العمل المحلي.", "عدم الانقطاع عن الشغل أو العيلة.", "فوات تجربة دولية بتغير الشخصية."],
+            ["Academic Horizons", "Studying abroad blends a respected degree with full independence—you return transformed.", "Amazed by campus libraries and hands-on teaching.", "Friends from across the globe and fluent confidence.", "An international degree that opens global careers.", "World-class education and global network.", "Juggling studies with part-time work."],
+            ["Local Continuity", "You save relocation costs and keep building locally in peace.", "Comfort of continuing in a familiar environment.", "Zero adjustment lag—focusing straight on local work.", "Steady local progress without career interruption.", "Staying connected to family and local market.", "Missing out on an international campus experience."],
+            [86, 90, 68, 96, 66], [70, 32, 82, 65, 84]
+          ),
+          makeVariant(
+            ["منحة وتطوير", "المنح الدراسية فرصة العمر لأنها بتمول تطورك من غير ما تتحمل ديون.", "تجهيز ورق التقديم وكتابة خطاب الدوافع بحماس.", "سفر وتجربة تعليمية عملية غنية بالمعامل والأبحاث.", "نقلة نوعية في مستواك العلمي والمهني.", "تعليم عالي الجودة مجاناً أو بتكلفة بسيطة.", "صعوبة المنافسة ومحتاج تحضير قوي للأوراق."],
+            ["خبرة سوق العمل", "بدل الدراسة الأكاديمية، هتركز على الخبرة العملية والشهادات المهنية السريعة.", "تركيز 100% في شغلك ومشاريعك الحالية.", "تراكم خبرة عملية ودخل شهري مستمر.", "تقدم عملي كويس في السوق.", "عدم تأجيل الدخل المادي لسنين الدراسة.", "أقل تنافسية في الوظائف الأكاديمية."],
+            ["Funded Leap", "Scholarships are a rare gift—they fund your growth without drowning you in debt.", "Polishing your statement of purpose and recommendations.", "Hands-on labs, research, and rich academic mentoring.", "A major leap in credibility and career level.", "Top education at little to no cost.", "Fierce competition requiring strong prep."],
+            ["Market Experience", "Instead of academia, you gain real-world experience and fast professional certs.", "100% focus on current projects and income.", "Compounding practical experience and monthly pay.", "Solid market standing without student pauses.", "No pause in income for years of study.", "Less edge in academic or research roles."],
+            [88, 88, 72, 97, 70], [72, 35, 85, 68, 82]
+          ),
+          makeVariant(
+            ["استثمار في المستقبل", "حتى لو سافرت سنة واحدة بس، الاحتكاك بأساتذة عالميين هيرفع سقف طموحك للسما.", "أول محاضرة ولقاء مع مشرفك الدراسي.", "إنجاز أبحاث ومشاريع ما كنتش تتخيل تعملها.", "فرص عمل في شركات عالمية أو تدريس جامعي.", "بناء سيرة ذاتية عالمية.", "الحنين للأهل في فترات الامتحانات."],
+            ["الاستقرار أولاً", "هتختار التعليم عن بُعد أو برامج محلية محترمة وأنت محافظ على حياتك هنا.", "تصفح برامج دراسية أونلاين من جامعات عالمية.", "دراسة مرنة وأنت شغال ووسط أسرتك.", "شهادة كويسة بدون تكلفة الغربة.", "الجمع بين الشغل والدراسة من بيتك.", "عدم عيش التجربة الجامعية بالخارج."],
+            ["Future Investment", "Even one year abroad with world-class professors raises your ambition permanently.", "Your first seminar and meeting your advisor.", "Publishing projects you never thought possible.", "Doors opening at global firms or universities.", "A globally recognized profile.", "Missing home during exam weeks."],
+            ["Online / Local Degree", "You pick an accredited online or local program while keeping your life intact.", "Comparing reputable online degrees.", "Flexible study alongside work and family.", "Solid credential without moving costs.", "Combining income and study from home.", "Missing in-person campus life."],
+            [84, 92, 70, 95, 64], [73, 30, 84, 70, 86]
+          ),
+          makeVariant(
+            ["بوابة للهجرة", "كتير من الدول بتدي للخريجين إقامة عمل بعد التخرج، وده أسهل طريق للاستقرار هناك.", "التعرف على سوق العمل الطلابي والتدريبات الصيفية.", "تدريب صيفي في شركة كبيرة يتحول لعرض عمل دائم.", "إقامة مستقرة ومسار مهني عالمي.", "فرصة عمل وإقامة بعد التخرج.", "الالتزام بقوانين الإقامة وساعات العمل المحدودة."],
+            ["سوقك المحلي", "تقدر تبني اسمك في بلدك وتستفيد من قلة المنافسة في تخصصات دقيقة هنا.", "استغلال معارفك وأساتذتك في جامعتك المحلية.", "تدرج سريع في شغلك لأنك متفرغ ليه.", "استقرار وسط أهلك وناسك.", "وضوح الطريق المحلي.", "محدودية بعض التخصصات البحثية محلياً."],
+            ["Work-Visa Gateway", "Many countries grant post-study work visas, making graduation the cleanest path to stay.", "Exploring campus career fairs and internships.", "A summer internship turns into a full-time offer.", "Long-term residency and global career.", "Post-study work rights.", "Strict student visa work-hour limits."],
+            ["Home Advantage", "You can stand out locally where niche skills face less crowded competition.", "Leveraging local professors and contacts.", "Faster local career climb without visa hurdles.", "Settled near family and friends.", "Clear local path.", "Fewer R&D budgets locally."],
+            [85, 91, 74, 94, 67], [71, 29, 83, 66, 85]
+          ),
+          makeVariant(
+            ["تطور لغوي وثقافي", "هتتقن اللغة غصب عنك في الشارع والجامعة، وده لوحده مهارة بتفتحلك العالم.", "محاولة التحدث بثقة في أول أسبوع رغم الأخطاء.", "أحلامك وتفكيرك بقوا باللغة الجديدة بسلاسة.", "طلاقة تامة تسهل عليك أي شغل دولي.", "إتقان اللغة والانفتاح الثقافي.", "إرهاق ذهني بسيط في أول شهر من التفكير بلغة تانية."],
+            ["الراحة اللغوية", "هتدرس وتفهم وتبدع بلغتك الأم بدون أي حواجز تبطئ استيعابك.", "استيعاب سريع للمحاضرات والمواد.", "توفير مجهود الترجمة والتركيز في المحتوى.", "إنجاز أكاديمي مريح.", "سهولة التواصل والفهم.", "تطور أبطأ في اللغة الأجنبية."],
+            ["Fluency Boost", "Living on campus forces rapid language fluency—a superpower for any global career.", "Speaking boldly in week one despite small mistakes.", "Thinking and presenting effortlessly in a second language.", "Native-like fluency that unlocks international roles.", "True bilingual confidence.", "Mental fatigue in month one."],
+            ["Native Ease", "You study and excel in your native environment with zero language friction.", "Fast comprehension of complex topics.", "Zero translation fatigue.", "Smooth academic progress.", "Effortless communication.", "Slower foreign-language growth."],
+            [86, 89, 71, 93, 68], [72, 27, 84, 64, 86]
+          ),
+          makeVariant(
+            ["شجاعة البداية", "التقديم نفسه تجربة بتعلمك إزاي تسوق لنفسك وتنظم أوراقك باحتراف.", "كتابة خطة بحثية أو سيرة ذاتية احترافية.", "قبول أو حتى تجربة مقابلات دولية ترفع ثقتك.", "وصول لمستوى عالمي في التخطيط والطموح.", "مهارات تقديم وإقناع عالمية.", "انتظار نتائج القبول بقلق شوية."],
+            ["بدء فوري", "بدل انتظار شهور للتقديم والفيزا، تقدر تبدأ مشروعك أو شغلك النهارده الصبح.", "توفير شهور من التحضير والأوراق.", "بدء العمل الفعلي وجني النتائج بسرعة.", "سنوات خبرة متقدمة مقارنة بمن انتظروا.", "سرعة التنفيذ بدون بيروقراطية.", "بقاء فكرة السفر للدراسة في بالك."],
+            ["Bold Application", "Even the application process teaches you how to pitch yourself globally.", "Crafting a sharp CV and personal statement.", "Winning an offer—or acing international interviews.", "World-class planning and ambition.", "Global self-presentation skills.", "Waiting anxiously for admission results."],
+            ["Instant Start", "Instead of waiting months for visas, you start building and earning tomorrow morning.", "Skipping months of paperwork.", "Real-world output and income right away.", "Years ahead in practical tenure.", "Zero bureaucratic delay.", "Lingering thought of studying abroad."],
+            [84, 87, 70, 92, 69], [74, 30, 82, 68, 83]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: قدم في المنح الممولة بالكامل؛ لو اتقبلت سافر فوراً لأنها فرصة ما بتتكررش كتير.", safety: "بما إن أولويتك الأمان: اختار دولة بتسمح للطلاب بالعمل الجزئي أو بتقدم منح شاملة السكن.", adventure: "بما إن أولويتك التغيير: السفر للدراسة أسهل وأمتع بوابة لاكتشاف العالم." },
+          en: { balanced: "Auto-Responder suggests: Apply to fully funded scholarships—if you get in, go immediately.", safety: "Since safety is your priority: Pick countries allowing part-time student work or full housing stipends.", adventure: "Since change is your priority: Studying abroad is the most rewarding way to see the world." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: خد دبلومة أو ماجستير أونلاين من جامعة أجنبية وأنت في بلدك.", go: "قول أه لو الدراسة ممولة أو ليها مسار واضح لفرصة شغل بعدها.", wait: "استنى لو هتستلف مبالغ ضخمة لدراسة ملهاش عائد مضمون.", risk: "أكبر غلطة تتجنبها: التقديم العشوائي؛ ركز على 3 جامعات مناسبة لتخصصك وجهز ملفك بدقة.", firstStep: "أول خطوة النهارده: جهز السيرة الذاتية الأكاديمية واختار 3 منح مفتوحة حالياً." },
+          en: { plan: "Backup Plan: Enroll in an accredited online degree from a foreign university.", go: "Say yes if it's funded or leads directly to strong career prospects.", wait: "Wait if it requires massive debt with unclear ROI.", risk: "Biggest mistake: Mass-applying poorly—focus on 3 tailored programs.", firstStep: "First step today: Update your academic CV and shortlist 3 open scholarships." }
+        }
+      },
+
+      love_confess: {
+        title: { ar: "الاعتراف بالمشاعر أو الارتباط", en: "Confessing Feelings or Committing" },
+        variants: [
+          makeVariant(
+            ["شجاعة ووضوح", "الصراحة هتحط النقط على الحروف؛ يا بداية قصة حقيقية، يا راحة بال من التفكير والوهم.", "دقات قلب سريعة قبل الكلام، وبعدها تنفس عميق وخفة من ثقل الكتمان.", "العلاقة اتحددت معالمها بوضوح تام؛ يا قرب حقيقي يا احترام ومضي للأمام.", "مش هتندم أبداً إنك اتكلمت، لأنك احترمت مشاعرك وما عشتش في تردد.", "إنهاء الحيرة والعيش بوضوح.", "احتمال اختلاف المشاعر في الطرف التاني."],
+            ["صمت حذر", "هتحمي نفسك من الإحراج النهارده، بس هتفضل تراقب كل نظرة وكلمة وتعيش على التخمين.", "هدوء ظاهري واستمرار التعامل العادي من بعيد.", "يا إما المشاعر بتبرد تدريجياً، يا إما بتزيد وتتعبك في صمت.", "ممكن تشوف الطرف التاني ارتبط بغيرك وتقول يا ريتني كنت اتكلمت.", "تجنب أي إحراج أو تغيير في شكل العلاقة دلوقتي.", "ضغط نفسي وضياع فرصة ممكن تكون متبادلة."],
+            ["Brave Clarity", "Honesty puts everything on the table—either a real beginning or peace of mind.", "Racing heart before speaking, followed by huge relief.", "Clear direction: either growing together or moving on with respect.", "You'll never regret speaking up instead of wondering.", "Ending guesswork and living clearly.", "Risk of unreciprocated feelings."],
+            ["Cautious Silence", "You avoid awkwardness today, yet stay trapped reading between every line.", "Surface calm while quietly overanalyzing every message.", "Feelings either fade slowly or turn into silent stress.", "Watching them move on with someone else later.", "Zero immediate awkwardness.", "Missed chance and lingering 'what ifs'."],
+            [84, 86, 66, 88, 78], [56, 24, 76, 50, 62]
+          ),
+          makeVariant(
+            ["خطوة رسمية", "لما تدخل البيت من بابه أو تعبر بنية واضحة، بتكسب احترام الطرف التاني وأهله من أول لحظة.", "تجهيز الكلام بهدوء وترتيب خطوة التعارف الرسمية.", "فترة تعارف محترمة بتكشف التوافق الحقيقي بينكم في كل التفاصيل.", "بداية أسرة مستقرة مبنية على الوضوح والنية الصافية.", "بركة ووضوح ومصداقية عالية.", "محتاج جاهزية مادية ونفسية مبدئية."],
+            ["تأجيل القرار", "هتدي نفسك وقت تتأكد من جاهزيتك، بس ما تطولش عشان الفرص الجميلة ما بتستناش للأبد.", "مراجعة وضعك المادي والنفسي قبل ما تاخد أي خطوة.", "التركيز على تجهيز نفسك، مع احتمال تشتت الطرف التاني.", "ممكن تقابل حد تاني لما تكون جاهز، أو ترجع تفتح الموضوع لو لسه متاح.", "عدم الاستعجال قبل الجاهزية.", "خسارة فرصة ارتباط بشخص مناسب."],
+            ["Serious Intent", "Stepping forward with clear, respectful intent earns immediate trust.", "Preparing a calm, sincere conversation.", "Getting to know each other honestly on values and goals.", "A stable relationship built on transparency.", "High trust and respect.", "Requires emotional and practical readiness."],
+            ["Waiting to Prepare", "You give yourself time to get ready—just don't wait until the moment passes.", "Reviewing your finances and readiness quietly.", "Focusing on self-prep while the other person may drift.", "Meeting someone else later or revisiting if still single.", "Avoiding rushed commitments.", "Risk of losing a great match."],
+            [86, 82, 74, 90, 82], [60, 28, 78, 55, 65]
+          ),
+          makeVariant(
+            ["كسر الحاجز", "أغلب الناس بتتمنى إن الطرف التاني يبدأ؛ خطوتك اللطيفة ممكن تكون هي البداية اللي مستنيينها.", "حوار صريح وبسيط بدون ضغط أو مبالغة.", "تطور طبيعي وجميل في العلاقة وذكريات مشتركة جديدة.", "ضحكة حلوة كل ما تفتكروا يوم ما اعترفتوا لبعض.", "فتح باب لسعادة حقيقية.", "خوف طبيعي قبل الكلام بس بيعدي في دقايق."],
+            ["الاكتفاء بالصداقة", "هتحافظ على شكل الصداقة أو الزمالة الحالية من غير ما تغامر بتغييرها.", "الاستمرار في التعامل العادي بحدود مألوفة.", "تعود على وجود الشخص كصديق فقط مع كتم المشاعر.", "احتمال تلاقي نفسك خرجت من دايرته لما حياته تتغير.", "عدم خسارة الصداقة الحالية.", "العيش في دور الصديق وأنت جواك مشاعر أكبر."],
+            ["Breaking the Ice", "Most people secretly wish the other person would go first; your gentle step could spark it.", "A warm, low-pressure conversation.", "Natural closeness and shared new memories.", "Smiling years later about the day you spoke up.", "Opening the door to real happiness.", "Brief nerves that pass in minutes."],
+            ["Staying Friends", "You protect the current friendship without risking a shift.", "Continuing normal, familiar interactions.", "Playing the friend role while hiding deeper feelings.", "Drifting apart once their life moves into a relationship.", "Preserving the current bond.", "Silently wishing for more."],
+            [85, 85, 68, 86, 80], [58, 22, 74, 52, 60]
+          ),
+          makeVariant(
+            ["احترام الذات", "التعبير عن مشاعرك بأدب وثقة بيخليك تكبر في عين نفسك أياً كان الرد.", "كلام متزن يسيب للطرف التاني حرية الرد بدون إحراج.", "علاقة صحية أو غلق باب بأسلوب راقي يريح قلبك.", "ثقة عالية بالنفس في كل علاقاتك المستقبلية.", "نضج عاطفي واحترام للذات.", "حاجة لقبول أي إجابة بروح رياضية."],
+            ["انتظار الإشارة", "الاعتماد على التلميحات بس بيطوّل المسافات وبيخلي سوء الفهم يزيد.", "محاولة قراءة كل تصرف على إنه إشارة.", "إرهاق ذهني من كتر التحليل.", "تضييع شهور في دايرة مفرغة.", "عدم المخاطرة بالرفض المباشر.", "استنزاف الوقت والطاقة العاطفية."],
+            ["Self-Respect", "Expressing your feelings calmly and respectfully raises your self-esteem regardless of the answer.", "Giving them space to respond without pressure.", "Either a healthy start or graceful closure.", "Stronger emotional confidence going forward.", "Emotional maturity and clarity.", "Accepting either answer gracefully."],
+            ["Waiting for Signs", "Relying only on subtle hints stretches distance and breeds misreadings.", "Over-interpreting every casual text.", "Mental exhaustion from guessing.", "Months spent in limbo.", "Avoiding direct rejection.", "Wasted emotional energy."],
+            [83, 81, 70, 89, 81], [54, 20, 72, 48, 58]
+          ),
+          makeVariant(
+            ["توافق القيم", "الصراحة بتكشف بدري هل أهدافكم في الحياة متشابهة ولا كل واحد في اتجاه.", "أول نقاش حقيقي عن النظرة للحياة والمستقبل.", "توافق مريح أو اكتشاف اختلاف جوهري بدري قبل التورط.", "اختيار شريك حياة على أساس سليم.", "توفير سنين من سوء الاختيار.", "مواجهة حقائق ممكن تكون مختلفة عن التوقعات."],
+            ["صورة مثالية", "من بعيد دايماً بنرسم صورة مثالية في خيالنا، لكن الكلام القريب هو اللي بيوري الحقيقة.", "الاحتفاظ بالصورة الخيالية الجميلة بدون اختبار.", "التعلق بفكرة مش بالشخص الحقيقي.", "صدمة متأخرة لو اكتشفت الاختلاف بعدين.", "بقاء الحلم الجميل في الخيال.", "التعلق بأوهام غير مختبرة."],
+            ["Values Check", "Open talk reveals early whether your life goals actually align.", "First real conversation about future values.", "Deep alignment—or spotting key differences before getting too deep.", "Choosing a partner on solid ground.", "Saving years of mismatch.", "Facing reality vs. fantasy."],
+            ["Idealized Picture", "From afar we idealize people; only real closeness shows who they truly are.", "Keeping the daydream untouched.", "Attaching to an image rather than the real person.", "Late disappointment if reality differs.", "Keeping the fantasy alive.", "Falling for an untested ideal."],
+            [82, 80, 73, 87, 79], [57, 23, 73, 49, 61]
+          ),
+          makeVariant(
+            ["بداية خفيفة", "مش لازم اعتراف درامي؛ عزومة قهوة أو كلمة لطيفة بتفتح الباب بسلاسة.", "رسالة بسيطة تطلب فيها وقت هادي للكلام.", "تقارب طبيعي ومريح للطرفين.", "تطور سلس بدون توتر البدايات التقيل.", "أسلوب ذكي ومريح يقلل التوتر.", "محتاج توقيت مناسب بعيد عن الزحمة."],
+            ["تجاهل الشعور", "محاولة إقناع نفسك إنك مش مهتم بتخلي المشاعر ترجعلك أقوى في لحظات الهدوء.", "إشغال نفسك بأي حاجة عشان ما تفكرش.", "ظهور غيرة خفيفة لما تشوف اهتمام من حد تاني.", "حنين متأخر لحاجة ما بدأتهاش.", "تجنب التغيير اللحظي.", "صراع داخلي صامت."],
+            ["Light Opening", "It doesn't need a grand speech—a casual coffee invite opens the door smoothly.", "Sending a simple, warm invite to catch up.", "Natural, relaxed closeness for both.", "Smooth momentum without heavy pressure.", "Low-pressure, smart approach.", "Picking a calm moment."],
+            ["Suppressing It", "Convincing yourself you don't care only makes the feeling resurface later.", "Keeping busy to avoid thinking about it.", "Quiet jealousy if someone else steps in.", "Lingering regret over an unstarted chapter.", "Avoiding momentary nerves.", "Silent inner tug-of-war."],
+            [85, 83, 71, 86, 82], [55, 21, 74, 50, 59]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: اتكلم بهدوء وصدق وبأسلوب ما يحطش الطرف التاني تحت ضغط؛ الوضوح مريح في كل الحالات.", safety: "بما إن أولويتك الأمان: مهد للموضوع بلطف وشوف التجاوب الأول قبل الكلام المباشر.", adventure: "بما إن أولويتك التغيير: الحياة أقصر من إننا نضيعها في التلميح؛ اتكلم النهارده." },
+          en: { balanced: "Auto-Responder suggests: Speak calmly and honestly without putting pressure on them—clarity helps both of you.", safety: "Since safety is your priority: Warm up with shared conversations and gauge interest gently first.", adventure: "Since change is your priority: Life is too short for endless hints—speak up today." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: افتح حوارات عامة عن المستقبل وشوف نظرته ونظرتها، ده هيديك إشارة واضحة.", go: "قول أه لو في اهتمام متبادل واحترام واضح وتوافق في القيم الأساسية.", wait: "استنى لو لسه مش متأكد من مشاعرك أو الطرف التاني بيمر بأزمة نفسية حالياً.", risk: "أكبر غلطة تتجنبها: الاعتراف عبر رسالة طويلة معقدة؛ الكلام المباشر أو المكالمة الهادية أفضل بكتير.", firstStep: "أول خطوة النهارده: حدد وقت مناسب لكلام هادي وواضح من قلبك." },
+          en: { plan: "Backup Plan: Chat casually about future goals to read their openness first.", go: "Say yes if there's mutual warmth, respect, and matching core values.", wait: "Wait if you're unsure of your feelings or they're going through a tough crisis.", risk: "Biggest mistake: Sending a massive, heavy text—a calm in-person chat or call is far better.", firstStep: "First step today: Pick a relaxed moment to share how you feel simply." }
+        }
+      },
+
+      love_breakup: {
+        title: { ar: "الاستمرار أو الانفصال في علاقة", en: "Staying or Ending a Relationship" },
+        variants: [
+          makeVariant(
+            ["حماية النفس", "إنهاء علاقة بتستنزفك بيوجع في الأول، لكنه بيدي قلبك وعقلك فرصة يتنفسوا ويرجعوا لطبيعتهم.", "حزن طبيعي وفراغ في اليوم لأنك اتعودت على وجود الشخص، مع راحة من الخناقات.", "نفسيتك بتهدى وبترجع تركز في شغلك وأصحابك وحياتك.", "هتشكر نفسك على الشجاعة دي؛ بقيت عارف قيمتك ومش بتقبل بأقل مما تستحق.", "استعادة السلام النفسي والكرامة.", "ألم الفراق والتعود على الغياب في أول شهر."],
+            ["فرصة أخيرة", "لو المشاكل ليها حل حقيقي، الفرصة التانية بتقوي العلاقة؛ لكن لو الأذى متكرر، الاستمرار بيزود الجرح.", "محاولة فتح صفحة جديدة وكلام عن التغيير.", "لو الطرفين اتغيروا فعلاً الدنيا بتتحسن؛ لو رجعتوا لنفس الدايرة التعب بيزيد.", "يا علاقة ناضجة اتعلمت من أخطائها، يا ندم على سنين ضاعت في محاولات فاشلة.", "التأكد إنك عملت كل اللي عليك وما استعجلتش.", "استمرار الاستنزاف النفسي لو مفيش تغيير حقيقي."],
+            ["Self-Protection", "Ending a draining bond hurts at first, yet gives your mind and heart room to breathe again.", "Natural sadness and quiet hours, mixed with relief from constant fights.", "Your mood lifts as you refocus on work, friends, and hobbies.", "You thank yourself for having the courage to protect your worth.", "Reclaiming peace and self-respect.", "Initial loneliness during the first month."],
+            ["One Last Chance", "If issues are fixable, a second chance deepens trust; if hurt repeats, staying deepens the wound.", "Sitting down to reset boundaries and expectations.", "Real effort brings healing; broken promises bring deeper fatigue.", "Either a stronger bond or regret over lost years.", "Knowing you gave it your absolute best.", "Ongoing emotional drain if nothing changes."],
+            [78, 82, 72, 92, 85], [55, 35, 65, 58, 50]
+          ),
+          makeVariant(
+            ["بداية جديدة", "الخروج من الباب الصعب بيقفل مرحلة مؤلمة وبيفتحلك مساحة تقابل ناس شبهك وبيقدروك.", "قفل سبل التواصل اللي بتوجعك والتركيز في روتين هادي.", "تحسن ملحوظ في نومك ومزاجك وإنتاجيتك في الشغل.", "بصيص ورا على القصة دي كدرس مهم في حدودك الشخصية.", "إيقاف الخسارة النفسية بدري.", "شوية حنين للذكريات الحلوة أوقات."],
+            ["الإصلاح الواعي", "الاستمرار بشروط وحدود واضحة ومكتوبة بينكم ممكن ينقذ العلاقة لو النية صافية.", "جلسة مصارحة هادية لتحديد المشاكل الحقيقية.", "اختبار عملي للالتزام بالوعود والحدود الجديدة.", "استقرار وعشرة قوية مبنية على تجاوز الأزمات.", "الحفاظ على العشرة والذكريات المشتركة.", "صعوبة تغيير الطباع لو الطرف التاني مش معترف بالخطأ."],
+            ["Fresh Start", "Closing a painful chapter creates space to meet people who truly value you.", "Stepping back from painful triggers into a calm routine.", "Better sleep, steadier mood, and sharper focus at work.", "Looking back with clarity on your personal boundaries.", "Stopping emotional loss early.", "Occasional nostalgia for good memories."],
+            ["Conscious Repair", "Staying with clear, agreed boundaries can save the bond if both genuinely commit.", "A calm, honest talk naming the real root issues.", "Testing real follow-through on new promises.", "Deep resilience built through overcoming conflict.", "Preserving shared history and care.", "Hard to change habits if accountability is missing."],
+            [80, 84, 74, 90, 86], [62, 30, 70, 62, 56]
+          ),
+          makeVariant(
+            ["سلام داخلي", "الوحدة مع راحة البال أرحم مليون مرة من وجود شخص بيخليك تشك في نفسك كل يوم.", "أول أسبوع بدون قلق أو انتظار رسايل توترك.", "رجوع ثقتك في نفسك واهتمامك بصحتك وهواياتك.", "حياة صحية متوازنة بعيد عن التوتر المزمن.", "صحة نفسية أفضل وتركيز في مستقبلك.", "مواجهة سؤال الناس عن سبب الانفصال في الأول."],
+            ["خوف التغيير", "الاستمرار لمجرد الخوف من الوحدة أو كلام الناس بيحول العلاقة لعبء تقيل على الاتنين.", "استمرار الوضع زي ما هو بدون حلول جذرية.", "تراكم الزعل والصمت وبُعد روحي رغم وجودكم سوا.", "تعب مزمن وإحساس إن العمر بيجري من غير سعادة.", "تجنب صدمة الانفصال دلوقتي.", "تأجيل المشكلة وتكبيرها مع الوقت."],
+            ["Inner Peace", "Being alone with peace of mind beats being with someone who makes you doubt yourself daily.", "First week free of anxiety and tense waiting.", "Confidence returns as you invest in your health and passions.", "A balanced, healthy life free from chronic stress.", "Stronger mental health and future focus.", "Handling curious questions from others early on."],
+            ["Fear of Change", "Staying solely out of fear of loneliness turns the relationship into a heavy burden.", "Keeping the status quo with no real fix.", "Silent resentment growing beneath the surface.", "Chronic exhaustion feeling time slip by.", "Avoiding the short-term shock of parting.", "Letting the problem grow larger over time."],
+            [82, 80, 76, 94, 88], [48, 22, 68, 45, 44]
+          ),
+          makeVariant(
+            ["استعادة الأصدقاء", "العلاقات المرهقة بتعزلك عن أهلك وأصحابك؛ خروجك منها بيرجعلك شبكة دعمك.", "مكالمة طويلة مع صديق قديم يفكرك بنفسك.", "رجوع الضحك واللمة الحقيقية لحياتك.", "حياة اجتماعية دافية ومتزنة.", "العودة لدائرتك الداعمة.", "إعادة ترتيب أولويات وقتك."],
+            ["التركيز على الإيجابيات", "لو الخلافات سطحية والأساس سليم، التركيز على تقدير الطرف التاني بيهدي النار.", "تقدير 3 حاجات حلوة بيعملها الطرف التاني يومياً.", "هدوء الأجواء وعودة الود.", "عشرة طويلة ومستقرة.", "تجنب هدم بيت أو علاقة على خلاف عابر.", "احتمال تجاهل مشكلة أعمق لو موجودة."],
+            ["Reconnecting", "Draining relationships isolate you; stepping away brings back your friends and family.", "A long catch-up call with an old friend.", "Laughter and genuine support return to your week.", "A warm, balanced social circle.", "Reclaiming your support system.", "Rebuilding your daily rhythm."],
+            ["Focusing on Good", "If conflicts are minor and respect is intact, practicing appreciation cools tension.", "Noticing 3 thoughtful things your partner does.", "Calmer atmosphere and renewed warmth.", "Long-lasting companionship.", "Not throwing away a good bond over small fights.", "Risk of overlooking deeper issues if they exist."],
+            [81, 79, 75, 89, 84], [64, 28, 72, 60, 62]
+          ),
+          makeVariant(
+            ["تعافي ونضج", "الوقت بيشفي كل حاجة، وبعد شهور هتشوف الموقف بعيون هادية ومن غير وجع.", "تدوين مشاعرك وإفراغ التوتر في رياضة أو شغل.", "اكتشاف إنك أقوى بكتير مما كنت تتخيل.", "نضج عاطفي يحميك في اختياراتك الجاية.", "تحول الألم لوعي وقوة.", "الأيام الأولى بتحتاج صبر ولطف مع نفسك."],
+            ["الاستعانة بمتخصص", "قبل قرار الانفصال النهائي، جلسة مع مستشار علاقات ممكن تكشف حلول ما كنتوش شايفينها.", "تحديد موعد مع مستشار محايد.", "تعلّم مهارات تواصل جديدة تحل الخلافات.", "علاقة صحية مبنية على وعي نفسي.", "فرصة علمية لإنقاذ العلاقة.", "تكلفة الجلسات واحتياج الطرفين للتعاون."],
+            ["Healing & Wisdom", "Time heals sharply; in a few months you'll view the whole chapter calmly.", "Channeling emotions into exercise, journaling, and goals.", "Discovering you are far stronger than you thought.", "Emotional wisdom guiding your next chapter.", "Turning pain into clarity.", "First weeks require patience and self-kindness."],
+            ["Seeking Counsel", "Before calling it quits, couples counseling can uncover blind spots neither saw.", "Booking a neutral counseling session.", "Learning healthier communication habits.", "A repaired bond built on self-awareness.", "Structured shot at saving the relationship.", "Requires both partners to show up."],
+            [79, 81, 73, 93, 86], [66, 34, 74, 68, 65]
+          ),
+          makeVariant(
+            ["حرية الاختيار", "أنت تستحق علاقة تحسسك بالأمان مش بالخوف من رد الفعل.", "تنفس الصعداء إنك ما بقيتش تمشي على قشر بيض.", "هدوء أعصاب ينعكس على وشك وصحتك.", "حياة فيها أمان عاطفي حقيقي.", "التخلص من التوتر المزمن.", "مقاومة فكرة الرجوع في لحظات الضعف."],
+            ["تغليب العشرة", "لو في ولاد أو عشرة سنين طويلة ومفيش أذى كبير، الصبر وإعادة البناء بيكونوا أولى.", "تقديم مصلحة الاستقرار مع وضع قواعد جديدة.", "تكيف هادي وتقليل الصدامات.", "حفاظ على كيان الأسرة.", "استقرار العائلة والأبناء.", "الحاجة لصبر طويل وعمل مستمر."],
+            ["Emotional Safety", "You deserve a bond that brings safety, not fear of the next reaction.", "Relief from no longer walking on eggshells.", "Calm nerves showing in your energy and health.", "A life anchored in real emotional safety.", "Freedom from chronic tension.", "Resisting the urge to text back in weak moments."],
+            ["Honoring Shared Years", "If children or long years are involved without abuse, rebuilding with rules can be worth it.", "Prioritizing stability alongside clear boundaries.", "Gradual adjustment and fewer clashes.", "Keeping the family unit intact.", "Family continuity.", "Demands steady patience from both."],
+            [83, 83, 74, 91, 89], [60, 26, 76, 56, 58]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: اسأل نفسك: لو حد بتحبه في نفس العلاقة دي، كنت هتنصحه يكمل ولا يمشي؟", safety: "بما إن أولويتك الأمان: جرب جلسة صلح أو استشارة متخصصة لو مفيش أذى نفسي أو جسدي.", adventure: "بما إن أولويتك التغيير: لو الاحترام الأساسي مفقود والأذى متكرر، امشي فوراً بدون تردد." },
+          en: { balanced: "Auto-Responder suggests: Ask yourself—if someone you love were in this exact relationship, would you tell them to stay or leave?", safety: "Since safety is your priority: Try couples counseling if there is no abuse and both want to repair.", adventure: "Since change is your priority: If basic respect is gone and hurt repeats, walk away decisively." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: خدوا فترة هدوء أسبوعين بدون تواصل للتفكير بعيداً عن الانفعال قبل القرار النهائي.", go: "قول أه للانفصال لو في إهانة أو كذب متكرر أو مفيش أي نية للتغيير.", wait: "استنى لو الخلاف مجرد سوء تفاهم عابر والطرف التاني بيحاول بجد يصلح غلطه.", risk: "أكبر غلطة تتجنبها: الرجوع بسبب الحنين أو الملل من غير ما السبب الرئيسي للمشكلة يتحل.", firstStep: "أول خطوة النهارده: اكتب 3 حاجات غير قابلة للتفاوض في العلاقة وقارن الواقع بيها." },
+          en: { plan: "Backup Plan: Take a calm 2-week no-contact break to think clearly away from heat.", go: "Say yes to leaving if there's disrespect, repeated lies, or zero willingness to change.", wait: "Wait if it's a rare misunderstanding and both are actively fixing it.", risk: "Biggest mistake: Going back out of loneliness without fixing the root issue.", firstStep: "First step today: Write down 3 non-negotiable standards and compare them to reality." }
+        }
+      },
+
+      finance_buy: {
+        title: { ar: "شراء كبير أو التزام بقسط", en: "Big Purchase or Installment Plan" },
+        variants: [
+          makeVariant(
+            ["امتلاك وتسهيل", "هتستمتع بالحاجة دلوقتي وتسهل حياتك، خصوصاً مع زيادة الأسعار المستمرة، مقابل التزام شهري ثابت.", "فرحة الامتلاك وترتيب ميزانيتك الجديدة على القسط.", "اتعودت على القسط الشهري، والحاجة اللي اشتريتها وفرتلك وقت أو مجهود.", "القسط خلص وبقيت مالك للأصل بالكامل وقيمته غالباً زادت.", "تثبيت السعر النهارده والاستفادة بالحاجة فوراً.", "ضغط على السيولة الشهرية لو ظهر ظرف مفاجئ."],
+            ["حرية من الديون", "هتنام بدون أي أقساط على كتفك ومرونتك المالية عالية، بس ممكن تلاقي السعر غلي لما تقرر تشتري.", "راحة بال إن مرتبك بالكامل ليك ومفيش التزامات بنكية.", "تحويش مبلغ أكبر كل شهر أو استثمار المقدم في حاجة تجيب عائد.", "اشتريت كاش بدون فوائد، أو استغليت الفلوس في فرصة أكبر.", "صفر ديون وصفر فوائد بنكية.", "احتمال ارتفاع الأسعار أسرع من تحويشك."],
+            ["Own & Enjoy Now", "You lock in today's price and upgrade your daily life immediately, in exchange for a fixed monthly bill.", "Joy of ownership and adjusting your monthly budget.", "The payment feels routine while the purchase saves you real time.", "The loan ends and you own a valuable asset free and clear.", "Locking today's price and instant utility.", "Tighter monthly cash flow for surprises."],
+            ["Debt-Free Peace", "You sleep debt-free with high flexibility, though prices may rise while you save.", "Relief knowing your entire paycheck stays yours.", "Growing savings each month or earning yield on the down payment.", "Buying in cash with zero interest or seizing a better deal.", "Zero debt and zero interest paid.", "Inflation outpacing your savings rate."],
+            [80, 72, 68, 80, 64], [70, 32, 86, 62, 86]
+          ),
+          makeVariant(
+            ["أداة للإنتاج", "لو الحاجة دي بتساعدك في شغلك أو بتوفرلك وقت (زي عربية أو لابتوب أو شقة)، فهي استثمار مش مصروف.", "تسهيل فوري في تنقلاتك أو إنجاز شغلك.", "زيادة في إنتاجيتك ودخلك تعوض جزء من القسط.", "أصل ملموس بيسندك في حياتك ومستقبلك.", "رفع جودة حياتك وزيادة إنتاجيتك.", "مصاريف صيانة وتشغيل إضافية بجانب القسط."],
+            ["البديل الاقتصادي", "هتوفر فرق السعر والفوائد، وتقدر تشتري حاجة أصغر أو مستعملة بحالة ممتازة كاش.", "البحث عن بديل يناسب ميزانيتك الحالية بدون تقسيط.", "وفرت آلاف الجنيهات من الفوائد واستثمرتها في حاجة تانية.", "ميزانيتك متزنة وعندك احتياطي مالي قوي.", "تجنب فوائد التقسيط العالية.", "شوية تنازل في الكماليات مؤقتاً."],
+            ["Productivity Tool", "If this item boosts your work or saves hours daily, it's an investment—not just an expense.", "Immediate boost to your commute or workflow.", "Higher productivity helps offset the monthly cost.", "A solid asset supporting your career.", "Better daily output and saved hours.", "Extra upkeep and insurance costs."],
+            ["Smart Budget Option", "You skip high interest and can buy a reliable used or simpler model in cash.", "Hunting for a great-condition cash alternative.", "Saving thousands in interest and investing the difference.", "Strong balance sheet and healthy reserves.", "Avoiding costly financing fees.", "Modest compromise on luxury features."],
+            [84, 70, 70, 82, 68], [72, 35, 88, 65, 84]
+          ),
+          makeVariant(
+            ["انضباط مالي", "الالتزام بقسط أحياناً بيجبرك تنظم مصاريفك وتمنع الصرف العشوائي، فتطلع بحاجة ليها قيمة.", "تعديل عادات الصرف عشان تلتزم بميعاد القسط.", "انضباط مالي أعلى وإحساس بالإنجاز كل ما قسط يخلص.", "أصل مملوك بالكامل بدل فلوس كانت هتتصرف في كماليات.", "إجبار النفس على الادخار في شكل أصل.", "صعوبة تغيير الشغل لو القسط تقيل."],
+            ["سيولة للطوارئ", "وجود الكاش في إيدك بيديك قوة نفسية وأمان ضد أي طوارئ صحية أو مهنية.", "شعور بالأمان إن معاك غطاء مالي جاهز.", "قدرة على اقتناص لقطة أو فرصة كاش بسعر ممتاز.", "استقلال مالي بدون ضغط أقساط.", "أعلى درجات الأمان والمرونة.", "إغراء صرف الكاش لو مش محطوط في وعاء ادخار."],
+            ["Forced Discipline", "A fixed payment often curbs impulse spending and leaves you with a real asset.", "Trimming non-essentials to fit the monthly bill.", "Higher financial discipline with every paid-off month.", "Full ownership instead of money leaking into small buys.", "Forced saving into a tangible asset.", "Less freedom to take career risks while paying."],
+            ["Emergency Cash", "Keeping cash on hand gives massive peace of mind against sudden health or job shocks.", "Security knowing you have an instant safety buffer.", "Ready to grab a bargain cash deal when it appears.", "Financial independence without monthly debt.", "Maximum safety and flexibility.", "Temptation to spend idle cash."],
+            [78, 74, 66, 84, 62], [70, 28, 90, 60, 88]
+          ),
+          makeVariant(
+            ["تضخم الأسعار", "في أوقات الغلاء، الشراء بالتقسيط المريح بيخلي قيمة القسط تقل فعلياً مع زيادة دخلك.", "تثبيت السعر قبل أي زيادة جديدة.", "القسط اللي كان تقيل أول سنة بقى خفيف مع الوقت.", "امتلاك حاجة سعرها اتضاعف في السوق.", "التغلب على زيادة الأسعار.", "مخاطرة لو الدخل ما زادش بنفس النسبة."],
+            ["انتظار العروض", "التأني بيديك فرصة تصطاد خصومات حقيقية أو عروض بدون فوائد في المواسم.", "متابعة الأسعار والعروض بهدوء.", "شراء بنفس المواصفات بسعر أو شروط أحسن بكتير.", "قرار شراء ذكي بدون ضغط.", "الحصول على أفضل صفقة ممكنة.", "احتمال زيادة السعر بدل نزوله."],
+            ["Inflation Hedge", "During rising prices, fixed payments feel lighter over time as wages adjust.", "Locking the price before the next hike.", "A payment that felt heavy in year 1 feels easy by year 2.", "Owning an item whose market value doubled.", "Beating future price hikes.", "Risk if your income stays flat."],
+            ["Deal Hunting", "Patience lets you catch seasonal discounts or 0% APR offers.", "Tracking prices calmly without rush.", "Buying the same item on far better terms.", "Smart, unhurried purchase.", "Securing the best possible deal.", "Risk of prices climbing instead."],
+            [79, 71, 69, 79, 65], [71, 30, 87, 63, 85]
+          ),
+          makeVariant(
+            ["راحة الأسرة", "لو الشراء ده بيخدم بيتك وأهلك (زي شقة أوسع أو جهاز مهم)، سعادة البيت بتهون أي تعب.", "فرحة البيت كله بالخطوة الجديدة.", "راحة نفسية وحياة أسهل للأسرة.", "ذكريات جميلة واستقرار عائلي.", "إسعاد الأسرة وتسهيل حياتهم.", "التزام طويل المدى محتاج تخطيط."],
+            ["حماية الميزانية", "تأجيل الكماليات بيحمي الأسرة من ضيق آخر الشهر والخناقات على المصاريف.", "توفير مصاريف الأقساط لرفاهية يومية أو تعليم أفضل.", "بيت هادي بدون توتر مالي آخر كل شهر.", "أمان مادي طويل الأمد للأسرة.", "راحة البال داخل البيت.", "تأجيل امتلاك الحاجة شوية."],
+            ["Family Comfort", "If it upgrades your family's home or daily life, their joy makes the effort worth it.", "Everyone at home celebrating the upgrade.", "Smoother, happier daily routines.", "Lasting family comfort and memories.", "Better daily life for loved ones.", "Long commitment requiring planning."],
+            ["Budget Shield", "Delaying non-essentials protects the household from end-of-month money stress.", "Redirecting payments into education or travel.", "A calm home free from bill anxiety.", "Long-term financial cushion for the family.", "Stress-free monthly budget.", "Waiting a bit longer for the upgrade."],
+            [83, 68, 70, 81, 69], [73, 27, 89, 62, 88]
+          ),
+          makeVariant(
+            ["تسهيل الحركة", "امتلاك وسيلة أو أداة خاصة بيديك استقلالية كاملة في مواعيدك ومشاويرك.", "حرية التحرك في أي وقت بدون انتظار.", "توفير ساعات أسبوعياً واستغلالها في الشغل.", "اعتماد كامل على نفسك في تنقلاتك.", "استقلالية ومرونة في الوقت.", "مصاريف البنزين والصيانة المستمرة."],
+            ["استخدام البدائل", "استخدام المواصلات أو الإيجار عند الحاجة بيوفر عليك مصاريف الصيانة والترخيص والركنة.", "مفيش هم صيانة أو تأمين أو أعطال.", "توفير مبلغ كبير شهرياً من غير التزام.", "حرية مالية وأقل أعباء تشغيلية.", "صفر مصاريف صيانة.", "الاعتماد على توفر المواصلات."],
+            ["Full Mobility", "Owning your own ride or gear gives total freedom over your schedule.", "Moving anytime without waiting.", "Saving hours weekly for work or rest.", "Total independence in daily travel.", "Time freedom and convenience.", "Fuel, parking, and upkeep bills."],
+            ["Pay-As-You-Go", "Renting or using rideshares skips insurance, maintenance, and depreciation.", "Zero repair or registration headaches.", "Saving big every month with no asset tie-up.", "Leaner finances with lower overhead.", "Zero maintenance costs.", "Relying on external availability."],
+            [81, 73, 67, 80, 66], [70, 31, 88, 61, 86]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: القاعدة الذهبية إن القسط ما يزيدش أبداً عن 25% لـ 30% من دخلك الشهري الصافي.", safety: "بما إن أولويتك الأمان: اشتري حاجة على قد الكاش اللي معاك أو قلل المبلغ بحيث يفضل معاك احتياطي طوارئ.", adventure: "بما إن أولويتك التغيير: لو الشراء ده هيزود دخلك أو هيوفرلك ساعتين يومياً، توكل على الله." },
+          en: { balanced: "Auto-Responder suggests: Follow the 25–30% rule—monthly payments shouldn't exceed 30% of net income.", safety: "Since safety is your priority: Buy within your cash budget so your emergency fund stays untouched.", adventure: "Since change is your priority: If it boosts your income or saves 2 hours daily, go for it." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: اشتري نسخة مستعملة بحالة كويسة كاش دلوقتي، وبعد سنتين بيعها وحدث للأعلى.", go: "قول أه لو دخلك ثابت، وعندك احتياطي طوارئ، والقسط مريح جداً في الميزانية.", wait: "استنى لو بتشتري لمجرد المظهر أو القسط هياخد نص مرتبك.", risk: "أكبر غلطة تتجنبها: نسيان المصاريف الخفية (الصيانة، التأمين، أو التشطيب) عند حساب الميزانية.", firstStep: "أول خطوة النهارده: اكتب كل مصاريفك الشهرية الثابتة وشوف الباقي الفعلي قبل ما تمضي أي ورق." },
+          en: { plan: "Backup Plan: Buy a reliable used version in cash now and upgrade in 2 years.", go: "Say yes if income is steady, reserves are intact, and payments fit comfortably.", wait: "Wait if it's mainly for status or takes half your paycheck.", risk: "Biggest mistake: Forgetting hidden costs like insurance, repairs, and taxes.", firstStep: "First step today: List all fixed monthly bills to see your true disposable cash." }
+        }
+      },
+
+      finance_invest: {
+        title: { ar: "الاستثمار والادخار", en: "Investing vs. Keeping Cash" },
+        variants: [
+          makeVariant(
+            ["نمو الثروة", "تحريك الفلوس في استثمار مدروس بيحميها من التضخم وبيولدلك دخل إضافي مع الوقت.", "دراسة الأوعية الاستثمارية وتقسيم المبلغ بحذر.", "بدأت تشوف أرباح أو زيادة في قيمة الأصول وتتعلم قواعد السوق.", "الفلوس بتشتغل عشانك، وبقى عندك مصدر دخل تاني جنب شغلك.", "حماية القيمة الشرائية ومضاعفة المدخرات.", "احتمال تذبذب السوق على المدى القصير."],
+            ["حفظ الكاش", "الفلوس قدام عينيك بدون أي مخاطرة، بس التضخم بياكل من قيمتها الشرائية سنة ورا سنة.", "اطمئنان إن المبلغ سليم زي ما هو في الحساب.", "ملاحظة إن الحاجة اللي كانت بـ 100 بقت بـ 120 وفلوسك ثابتة.", "خسارة صامتة في القوة الشرائية رغم إن الرقم ما نقصش.", "أمان تام من تقلبات البورصة والمشاريع.", "تآكل قيمة الفلوس مع الوقت."],
+            ["Wealth Growth", "Putting money into smart investments beats inflation and builds secondary income.", "Researching options and splitting capital carefully.", "Seeing your first returns and learning market rhythms.", "Your money works for you alongside your paycheck.", "Protecting purchasing power and compounding.", "Short-term market ups and downs."],
+            ["Cash Safety", "Your balance stays untouched with zero market risk, though inflation quietly erodes it.", "Comfort seeing the exact number in your account.", "Noticing everyday prices rising while cash stays flat.", "Silent loss of buying power over years.", "Zero market or business risk.", "Inflation eating away value."],
+            [82, 78, 76, 90, 68], [64, 22, 82, 50, 80]
+          ),
+          makeVariant(
+            ["تنويع ذكي", "لما تقسم فلوسك بين ذهب وأوعية آمنة وجزء نمو، بتاخد أمان وتزود عائدك في نفس الوقت.", "توزيع المبلغ على أكتر من سلة بدل وضع البيض كله في سلة واحدة.", "توازن ممتاز؛ لو حاجة نزلت شوية التانية بتعوضها.", "محفظة مالية متينة تنمو بثبات وتطمنك.", "تقليل المخاطر مع تحقيق عائد محترم.", "محتاج متابعة بسيطة كل كام شهر."],
+            ["تأجيل للوضوح", "الانتظار شوية لحد ما تفهم المجال اللي هتستثمر فيه أفضل من دخول عشوائي يخسرك فلوسك.", "تخصيص وقت لقراءة وفهم الاستثمار بدل الاستعجال.", "أمان من النصب أو الوعود الوهمية بالأرباح السريعة.", "دخول أنضج وأذكى لما تكون مستعد.", "حماية رأس المال من التسرع.", "تأخر الاستفادة من العائد التراكمي."],
+            ["Smart Diversification", "Splitting across gold, fixed income, and growth funds balances safety with upside.", "Allocating across multiple buckets instead of one bet.", "Smooth balance—when one dips, another holds steady.", "A resilient portfolio growing steadily.", "Lower risk with solid long-term returns.", "Needs a quick check-in every few months."],
+            ["Study First", "Waiting until you truly understand an investment beats rushing in blind.", "Reading and learning basics before committing cash.", "Dodging scams and unrealistic get-rich pitches.", "Smarter, calmer entry when ready.", "Protects capital from rookie mistakes.", "Delayed compounding."],
+            [84, 72, 82, 88, 76], [68, 25, 84, 62, 82]
+          ),
+          makeVariant(
+            ["الذهب والأصول", "تحويل الفائض لأصول حقيقية زي الذهب أو العقار بيحفظ تعبك على المدى الطويل.", "شراء السبايك أو الحصص وحفظها في مكان آمن.", "عدم التفكير في صرف الفلوس لأنها اتحولت لأصل مش كاش سهل يتبذر.", "حماية كاملة من أي انخفاض في قيمة العملة.", "ملاذ آمن ومجرب عبر الزمن.", "مش بيدر دخل شهري زي الشهادات."],
+            ["مرونة السيولة", "إبقاء الفلوس في حساب جاري بيديك سرعة تصرف، بس محتاج انضباط عشان ما تصرفهاش.", "إمكانية سحب أي مبلغ في أي لحظة.", "الاعتماد على نفس المبلغ في المصاريف المفاجئة.", "الفلوس غالباً بتتسرب في كماليات لو ما اتجمدتش.", "سيولة فورية بنسبة 100%.", "إغراء الصرف وضعف الحماية من التضخم."],
+            ["Hard Assets", "Converting surplus into gold or property preserves your hard work long-term.", "Securing physical bullion or shares safely.", "Less temptation to spend since wealth isn't idle cash.", "Strong shield against currency depreciation.", "Time-tested store of value.", "Doesn't pay monthly cash flow."],
+            ["Instant Liquidity", "Keeping cash liquid gives instant access, though it takes discipline not to spend.", "Withdrawing any amount anytime.", "Using the buffer for sudden expenses.", "Idle cash often leaks into impulse buys.", "100% immediate liquidity.", "Spending temptation and inflation."],
+            [80, 60, 86, 78, 82], [65, 25, 78, 52, 76]
+          ),
+          makeVariant(
+            ["دخل سلبي", "الاستثمار في أصول بتجيب عائد شهري أو ربع سنوي بيساعدك في مصاريفك من غير شغل إضافي.", "اختيار وعاء بعائد دوري منتظم.", "أول عائد بينزل حسابك بيديك إحساس جميل بالاستقلال.", "تراكم العوائد وإعادة استثمارها يضاعف دخلك.", "تدفق نقدي إضافي منتظم.", "تجميد أصل المبلغ لفترة محددة."],
+            ["حرية السحب", "عدم ربط الفلوس في شهادات طويلة بيديك حرية تدخل أي صفقة تجارية تظهر فجأة.", "إبقاء الفلوس متاحة لفرص الشغل.", "استغلال الكاش في تجارة سريعة لو ظهرت.", "مرونة كاملة في التحرك المالي.", "عدم تجميد السيولة.", "خسارة العائد الشهري المضمون."],
+            ["Passive Cashflow", "Income-producing assets pay monthly or quarterly yields without extra hours.", "Picking a steady dividend or yield vehicle.", "First payout lands and boosts your confidence.", "Reinvesting payouts compounds your income.", "Regular extra cash flow.", "Principal locked for a term."],
+            ["No Lock-In", "Avoiding long lock-ups keeps you nimble for sudden business deals.", "Keeping capital ready for opportunities.", "Jumping on quick wholesale or trade deals.", "Full tactical flexibility.", "Zero lock-in penalties.", "Missing guaranteed yield."],
+            [83, 66, 85, 84, 79], [67, 30, 80, 58, 79]
+          ),
+          makeVariant(
+            ["صناديق المؤشرات", "الاستثمار التراكمي الشهري في صناديق متنوعة أذكى وأهدى طريقة لبناء ثروة بدون وجع دماغ.", "تحويل مبلغ شهري ثابت للاستثمار أوتوماتيك.", "تجاوز تقلبات السوق بفضل الشراء المنتظم.", "ثروة محترمة مبنية بهدوء على مدار السنين.", "استثمار منظم بأقل مجهود.", "يحتاج نفس طويل (3 إلى 5 سنين)."],
+            ["التركيز في الدخل", "لو المبلغ صغير جداً، استثماره في مهارة تزود مرتبك بيجيب عائد أكبر من أي بنك.", "صرف جزء من المبلغ على كورس أو أداة شغل.", "زيادة دخلك الشهري أسرع بكتير من فوايد البنك.", "أعلى عائد ممكن هو الاستثمار في نفسك.", "زيادة القدرة على الكسب أولاً.", "محتاج مجهود شخصي للتعلم والتطبيق."],
+            ["Index Investing", "Monthly dollar-cost averaging into broad funds is the calmest path to wealth.", "Automating a fixed monthly investment.", "Smoothing out dips through consistent buying.", "Substantial wealth built quietly over years.", "Low-stress, proven compounding.", "Requires a 3–5 year horizon."],
+            ["Skill ROI", "If capital is small, investing in a high-income skill beats any bank yield.", "Funding a top course or work tool.", "Raising monthly income faster than market returns.", "Highest ROI comes from upgrading yourself.", "Boosting earning power first.", "Takes personal effort to apply."],
+            [85, 70, 84, 87, 80], [76, 45, 78, 86, 78]
+          ),
+          makeVariant(
+            ["شراكة تجارية", "دخولك كمستثمر في مشروع شاطر بيديك حصة في أرباح حقيقية لو الشريك أمين.", "مراجعة دراسة الجدوى والعقود القانونية بدقة.", "بداية دوران رأس المال وتحقيق أول أرباح.", "مصدر دخل تجاري قوي بدون تفرغ كامل.", "عائد أعلى من الأوعية التقليدية.", "مخاطرة تعثر المشروع لو الإدارة ضعيفة."],
+            ["الابتعاد عن المخاطر", "تجنب الشراكات غير المضمونة بيحفظلك فلوسك وعلاقتك بالناس من المشاكل.", "رفض أي شراكة مش واضحة الأوراق.", "سلامة رأس مالك وعلاقاتك الشخصية.", "أمان مالي بعيد عن النزاعات القانونية.", "حماية المال والعلاقات.", "فوات فرص تجارية أحياناً."],
+            ["Business Partner", "Backing a skilled operator can deliver high real-world profits if terms are solid.", "Auditing numbers and legal contracts carefully.", "Capital starts turning and generating profit.", "Strong commercial income stream.", "Higher upside than passive yields.", "Risk if management falters."],
+            ["Risk Avoidance", "Skipping shaky partnerships protects both your cash and friendships.", "Saying no to vague verbal deals.", "Capital and relationships remain intact.", "Zero legal or partner drama.", "Protects money and trust.", "Passing on occasional deals."],
+            [79, 84, 68, 88, 64], [70, 22, 86, 56, 86]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: قسم مدخراتك: ثلث ذهب لحفظ القيمة، ثلث عائد ثابت، وثلث سيولة أو استثمار نمو.", safety: "بما إن أولويتك الأمان: ابعد عن أي حد يعدك بربح شهري خيالي، وخليك في البنوك والذهب الرسمي.", adventure: "بما إن أولويتك التغيير: استثمر جزء صغير ما يأثرش على حياتك في صناديق أسهم أو مشروع تفهمه." },
+          en: { balanced: "Auto-Responder suggests: Split savings—one-third inflation hedge (gold/assets), one-third steady yield, one-third liquid/growth.", safety: "Since safety is your priority: Avoid anyone promising guaranteed high monthly returns; stick to regulated banks and assets.", adventure: "Since change is your priority: Put a small, safe slice into growth funds or a business you understand." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: ابدأ بمبلغ صغير جداً (10% فقط) تتعلم بيه قواعد الاستثمار قبل ما تحط مبلغ كبير.", go: "قول أه لو الفلوس دي فائضة عن احتياجك ومش هتحتاجها لمدة سنة على الأقل.", wait: "استنى لو المبلغ ده هو احتياطي الطوارئ الوحيد لأسرتك أو متعرفش تفاصيل الاستثمار.", risk: "أكبر غلطة تتجنبها: تسليم فلوسك لأشخاص بتوعد بأرباح مضمونة 50% أو الدخول في حاجة مش فاهمها.", firstStep: "أول خطوة النهارده: افصل فلوس الطوارئ في حساب لوحده، والباقي بس هو اللي تفكر تستثمره." },
+          en: { plan: "Backup Plan: Start with just 10% to learn the ropes before committing more.", go: "Say yes if this cash is surplus you won't need for at least 12 months.", wait: "Wait if this is your only emergency fund or you don't understand the asset.", risk: "Biggest mistake: Handing money to people promising guaranteed huge monthly returns.", firstStep: "First step today: Separate your emergency fund into its own account first." }
+        }
+      },
+
+      learning_skill: {
+        title: { ar: "تعلم مهارة جديدة أو دخول مجال تقني", en: "Learning a New Skill" },
+        variants: [
+          makeVariant(
+            ["مهارة المستقبل", "أول شهرين هتحس بصعوبة وتشتت، بس بعدها المهارة دي هتفتحلك أبواب شغل حر ودخل بالدولار.", "حماس البداية وتنزيل الأدوات مع شوية صعوبة في أول درس.", "أول مشروع عملي تعمله بإيدك هيخليك فخور بنفسك جداً.", "المهارة بقت جزء من دخلك الأساسي وبقت تشتغل من أي مكان.", "رفع قيمتك في السوق وفرص عمل مرنة.", "يحتاج صبر والتزام يومي في الأول."],
+            ["تأجيل البداية", "هترتاح من المذاكرة دلوقتي، بس بعد سنة هتلاقي نفسك في نفس المكان وتتمنى لو كنت بدأت النهارده.", "وقت فراغ أكتر قدام التلفزيون أو الموبايل.", "استمرار تأجيل الخطة لـ 'أول الشهر الجاي'.", "إحساس بالندم الخفيف لما تشوف ناس بدأوا معاك ووصلوا.", "راحة من المجهود الذهني بالليل.", "بقاء مهاراتك ودخلك في نفس المستوى."],
+            ["Future Skill", "Months 1–2 feel tricky, then this skill opens doors to freelance and remote global pay.", "Setup excitement mixed with first-lesson confusion.", "Building your first real project sparks huge pride.", "The skill becomes a core income stream from anywhere.", "Higher market value and flexibility.", "Requires daily patience early on."],
+            ["Delayed Start", "You enjoy free evenings now, yet in a year you'll wish you had started today.", "More relaxing screen time at night.", "Pushing the plan to 'next Monday' repeatedly.", "Mild regret seeing peers who started now thriving.", "Zero evening study effort.", "Skills and income stay flat."],
+            [86, 82, 74, 96, 74], [62, 24, 78, 42, 76]
+          ),
+          makeVariant(
+            ["تطبيق عملي", "سر النجاح في أي مهارة جديدة هو التطبيق العملي مش الفرجة على الفيديوهات؛ ابدأ طبق من أول يوم.", "عمل أول تمرين صغير رغم الأخطاء البسيطة.", "بورتفوليو فيه 3 أعمال حقيقية تقدر تقدم بيهم على شغل.", "مستوى احترافي ومنافسة قوية في سوق العمل الحر.", "نتائج ملموسة وسريعة ترفع ثقتك.", "إحباط مؤقت لما تواجه مشكلة تقنية في النص."],
+            ["الاكتفاء بالمعرفة الحالية", "هتعتمد على مهاراتك القديمة، وده مريح لكنه بيقلل فرصك في سوق بيتغير كل يوم.", "عدم إضافة أي أعباء جديدة لجدولك.", "أمان مؤقت مع ملاحظة تغير متطلبات الوظائف الجديدة.", "صعوبة أكبر في المنافسة لو اضطريت تدور على شغل جديد.", "عدم وجود ضغط تعليمي.", "تقادم المهارات بمرور الوقت."],
+            ["Hands-On Practice", "The secret isn't watching videos—it's building real things from day one.", "Shipping your first tiny flawed exercise.", "A 3-project portfolio ready for job applications.", "Pro-level craft competing in global freelance markets.", "Tangible results that build confidence.", "Brief frustration debugging early errors."],
+            ["Old Playbook", "Relying on existing skills feels easy, though job requirements evolve every year.", "No extra study blocks on your calendar.", "Short-term comfort while industry tools shift.", "Harder job hunting if you ever need to switch.", "Zero study pressure.", "Gradual skill obsolescence."],
+            [84, 84, 72, 95, 72], [64, 26, 76, 46, 75]
+          ),
+          makeVariant(
+            ["عادة يومية", "ساعة واحدة يومياً لمدة 6 شهور كفيلة تحولك من صفر لمحترف يبدأ يكسب من مهارته.", "تخصيص ساعة ثابتة كل يوم بعيد عن الموبايل.", "المذاكرة بقت عادة سهلة وممتعة بتستناها كل يوم.", "مصدر دخل إضافي يحميك من أي أزمات.", "تغيير حقيقي في حياتك بأقل ضغط يومي.", "التضحية بساعة من وقت الترفيه اليومي."],
+            ["انتظار التفرغ الكامل", "لو استنيت لما تفضى تماماً عشان تبدأ، غالباً مش هتبدأ لأن المشاغل ما بتخلصش.", "انتظار الوقت المثالي اللي مش بيجي.", "مرور الشهور بنفس الوعود للنفس.", "تأخير خطوات كان ممكن تخلص زمان.", "الراحة في الوقت الحالي.", "فوات قطار التعلم المستمر."],
+            ["Daily Habit", "Just 1 hour a day for 6 months takes you from zero to paid practitioner.", "Blocking one distraction-free hour daily.", "Practice turns into an enjoyable daily rhythm.", "A reliable side income insulating you from shocks.", "Big life upgrade with low daily strain.", "Trading one hour of evening scrolling."],
+            ["Waiting for Free Time", "If you wait until life is completely free, you'll never start—busyness never ends.", "Waiting for the mythical 'perfect week'.", "Months passing with the same promise.", "Delaying milestones you could've finished.", "Short-term relaxation.", "Missing the continuous learning curve."],
+            [85, 78, 76, 94, 78], [60, 22, 75, 44, 74]
+          ),
+          makeVariant(
+            ["لغة جديدة", "إتقان لغة زي الإنجليزي أو الألماني بيضاعف مرتبك في نفس مجالك من غير ما تغيره.", "الاستماع يومياً ومحاولة نطق جمل بسيطة.", "القدرة على قراءة المقالات وحضور اجتماعات بدون ترجمة.", "أبواب الشركات الأجنبية والمنح مفتوحة قدامك.", "مضاعفة فرصك في أي مجال.", "خجل بسيط عند التحدث في الأول."],
+            ["الاكتفاء بالعربية", "مريح في التعامل اليومي، لكنه بيحط سقف قدام الوظائف الدولية والمصادر الحديثة.", "عدم بذل مجهود في حفظ كلمات جديدة.", "تقييد البحث في المصادر المترجمة فقط.", "بقاء فرصك في النطاق المحلي غالباً.", "سهولة وراحة لغوية.", "تقييد الوصول لأحدث المعارف والفرص."],
+            ["New Language", "Mastering a high-demand language doubles your pay in your current field without switching careers.", "Daily listening and speaking short phrases.", "Reading articles and joining calls without translation.", "Global companies and roles open right up.", "Multiplies opportunities across fields.", "Early shyness speaking out loud."],
+            ["Single Language", "Comfortable daily, yet it caps access to global jobs and cutting-edge resources.", "Skipping vocabulary drills.", "Relying only on translated materials.", "Staying mostly within local markets.", "Total comfort zone.", "Limited access to global opportunities."],
+            [87, 79, 78, 95, 76], [63, 21, 77, 45, 77]
+          ),
+          makeVariant(
+            ["أدوات العصر", "تعلّم أدوات التحليل والتصميم والتقنية الحديثة بيخليك أسرع 5 أضعاف من غيرك في الشغل.", "تجربة أداة جديدة كل أسبوع في شغلك.", "بقت الشخص اللي الفريق كله بيسأله وبيعتمد عليه.", "أمان وظيفي عالي لأنك مواكب للعصر.", "سرعة وإنتاجية استثنائية.", "حاجة للتحديث المستمر."],
+            ["الطريقة التقليدية", "الشغل بالطريقة القديمة مريح، بس بياخد وقت أطول وممكن حد أصغر وأسرع ياخد مكانك.", "الاستمرار بنفس الأدوات المعتادة.", "مجهود يدوي أطول في المهام اليومية.", "خطر التراجع قدام المنافسين الأسرع.", "عدم تعلم أنظمة جديدة.", "تباطؤ الإنتاجية مقارنة بالسوق."],
+            ["Modern Toolset", "Mastering modern tech and workflow tools makes you 5x faster at your job.", "Testing one new tool a week on real tasks.", "Becoming the go-to problem solver on your team.", "High job security through relevance.", "Standout speed and output.", "Needs ongoing curiosity."],
+            ["Old Methods", "Stick-to-basics feels safe, yet takes longer while faster peers pull ahead.", "Using the same familiar tools.", "More manual grind on daily tasks.", "Risk of falling behind faster peers.", "Zero new software learning curve.", "Slower output vs. the market."],
+            [85, 80, 80, 93, 75], [61, 23, 75, 47, 74]
+          ),
+          makeVariant(
+            ["شهادة احترافية", "الحصول على شهادة معتمدة في مجالك بيديك ثقة وبيزود فرص قبولك في المقابلات فوراً.", "تحديد موعد الامتحان عشان تجبر نفسك تذاكر.", "اجتياز الامتحان وتحديث السيرة الذاتية.", "ترقية أو عروض شغل أفضل بفضل الاعتماد.", "مصداقية فورية قدام الشركات.", "رسوم الامتحان ومجهود المراجعة."],
+            ["توفير الرسوم", "هتوفر فلوس الشهادة وتعتمد على خبرتك العملية بس.", "تجنب ضغط الامتحانات.", "إثبات نفسك بالشغل الفعلي فقط.", "نجاح عملي لو علاقاتك قوية، وأصعب في التقديم للشركات الكبيرة.", "توفير تكلفة الشهادة.", "مرور أقل من فلاتر التوظيف الآلية."],
+            ["Pro Certification", "Earning a respected credential boosts interview callbacks right away.", "Booking the exam date to lock in focus.", "Passing and upgrading your profile.", "Better offers and faster promotions.", "Instant credibility with recruiters.", "Exam fees and study crunch."],
+            ["Skip the Cert", "You save exam fees and rely purely on hands-on experience.", "Zero test anxiety.", "Proving yourself through results alone.", "Works well via referrals, harder through HR filters.", "Saves exam costs.", "Fewer automated resume passes."],
+            [83, 76, 79, 91, 74], [65, 25, 78, 55, 78]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: التزم بـ 45 دقيقة بس يومياً لمدة 21 يوم؛ لو حبيت المجال كمل، ولو لأ غيره بدون خسارة.", safety: "بما إن أولويتك الأمان: اتعلم وأنت لسه في شغلك الحالي وما تدفعش فلوس في كورسات غالية في الأول.", adventure: "بما إن أولويتك التغيير: اختار مشروع عملي صعب شوية وابنيه خطوة بخطوة في أسبوعين." },
+          en: { balanced: "Auto-Responder suggests: Commit to 45 minutes daily for 21 days—if you enjoy it, keep going; if not, pivot with zero loss.", safety: "Since safety is your priority: Learn while keeping your current job and start with free resources.", adventure: "Since change is your priority: Pick a challenging hands-on project and build it in 2 weeks." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: جرب كورس مقدمة مجاني مدته 5 ساعات فقط في الويك إند تختبر بيه شغفك.", go: "قول أه لو المجال ده مطلوب في السوق وعندك صبر تطبق بإيدك.", wait: "استنى لو بتدخل المجال لمجرد إنه تريند وأنت مش طايق طبيعة الشغل فيه.", risk: "أكبر غلطة تتجنبها: التنقل بين 10 كورسات بدون ما تخلص واحد وتطبق عليه عملي.", firstStep: "أول خطوة النهارده: حدد مصدر واحد بس محترم وافتح أول درس لمدة 30 دقيقة." },
+          en: { plan: "Backup Plan: Try a free 5-hour intro course this weekend to test your interest.", go: "Say yes if the skill is in demand and you enjoy hands-on practice.", wait: "Wait if you're chasing hype while hating the daily work.", risk: "Biggest mistake: Tutorial hopping—finish one course and build one real project.", firstStep: "First step today: Pick one solid resource and complete a 30-minute lesson." }
+        }
+      },
+
+      learning_degree: {
+        title: { ar: "الدراسات العليا أو تغيير الكلية", en: "Master's Degree or Changing Major" },
+        variants: [
+          makeVariant(
+            ["تخصص أكاديمي", "الماجستير أو تغيير التخصص هيصحح مسارك ويفتحلك مجالات بحثية وإدارية أعلى على المدى الطويل.", "ترتيب الأوراق والتسجيل وحماس العودة لقاعات الدراسة.", "ضغط أبحاث وامتحانات، مع اتساع مداركك وقوة مصادرك العلمية.", "لقب علمي محترم يزود وزنك في المناصب القيادية والتدريس.", "تعمق علمي وشهادة معتمدة ترفع مكانتك.", "تكلفة مادية ووقت طويل من المذاكرة."],
+            ["المسار العملي", "هتوفر رسوم ومجهود الدراسة وتستثمر السنتين دول في خبرة عملية وشغل فعلي في السوق.", "توفير وقت المساء والويك إند للشغل أو الراحة.", "تقدم أسرع في المشاريع العملية والدخل المباشر.", "خبرة سوقية قوية تغني في كتير من الشركات عن الشهادة الأكاديمية.", "كسب الوقت والمال والتركيز في السوق.", "ممكن تحس بنقص الشهادة لو قدمت في وظيفة أكاديمية."],
+            ["Academic Depth", "A master's or major switch realigns your path and unlocks senior research or leadership roles.", "Filing paperwork and feeling the thrill of campus again.", "Heavy research nights paired with sharper analytical thinking.", "A respected title that carries weight in leadership and academia.", "Deep expertise and an accredited degree.", "Tuition costs and years of study."],
+            ["Practical Track", "You save tuition and invest those 2 years into real-world experience and income.", "Free evenings and weekends for work or rest.", "Faster progress on live projects and paychecks.", "Strong market track record that rivals degrees at many firms.", "Saving time, money, and staying in the market.", "Less edge in purely academic or public roles."],
+            [80, 76, 74, 92, 68], [74, 38, 82, 72, 82]
+          ),
+          makeVariant(
+            ["تصحيح المسار", "لو بتغير كلية مش حاببها، خسارة سنة دلوقتي أرحم من قضاء 40 سنة في شغلانة بتكرهها.", "قرار جريء ومناقشة هادية مع الأهل لتوضيح وجهة نظرك.", "إحساس بالانتماء والشغف في التخصص الجديد اللي اخترته بنفسك.", "نجاح وإبداع في مجال بتحبه بدل المعاناة في مجال مفروض عليك.", "العمل في حاجة بتحبها باقي عمرك.", "التأخر سنة عن دفعتك القديمة (وده بيتنسي بعد التخرج)."],
+            ["الإكمال والتعويض", "هتكمل الكلية الحالية عشان تتخرج بدري وتقدر بعد التخرج تشتغل في أي مجال تاني بكورسات.", "التركيز على النجاح وتعدية المواد الحالية بأقل مجهود.", "الاقتراب من التخرج وتقليل القلق العائلي.", "معاك شهادة جامعية وتقدر تعمل شفت كارير بعدها عادي.", "عدم ضياع السنين اللي فاتت وتخرج سريع.", "مذاكرة مواد مش حاببها شوية وقت إضافي."],
+            ["Course Correction", "If you hate your major, losing 1 year now beats spending 40 years in a career you despise.", "A bold, calm talk with family explaining your vision.", "Feeling genuine belonging and curiosity in the new major.", "Thriving in work you chose instead of enduring what was forced.", "Building a career you actually enjoy.", "Graduating a year later (forgotten right after)."],
+            ["Finish & Pivot", "You finish your current degree fast and pivot into your true interest afterward.", "Focusing on passing remaining classes smoothly.", "Getting closer to graduation and easing family worry.", "Holding a degree while pivoting via skills and certs.", "No lost college years and faster graduation.", "Pushing through disliked subjects a bit longer."],
+            [86, 85, 70, 94, 78], [68, 30, 80, 64, 76]
+          ),
+          makeVariant(
+            ["شبكة علاقات عليا", "الدراسات العليا خصوصاً في الإدارة (MBA) بتعرفك على مديرين وأصحاب شركات بيغيروا مستقبلك.", "لقاء زملاء من شركات ومجالات متنوعة.", "مناقشات عملية وحالات دراسية حقيقية تفتح مخك للإدارة.", "ترقية لمنصب إداري كبير بفضل الشهادة والعلاقات.", "علاقات قوية وتأهيل للإدارة العليا.", "التزام بالحضور والمشاريع مع ضغط الشغل."],
+            ["تطوير ذاتي حر", "تقدر تتعلم نفس المحتوى من كتب ودورات متخصصة بـ 10% من التكلفة وفي وقتك الحر.", "توفير مبلغ كبير وتحديد خطة قراءة وتعلم ذاتي.", "معرفة عملية مركزة بدون التزام بامتحانات.", "مهارة حقيقية مع حفظ فلوسك.", "توفير عشرات الآلاف من الجنيهات.", "مفيش شهادة جامعية رسمية في السيرة الذاتية."],
+            ["Executive Network", "Grad programs like an MBA connect you with managers and founders who reshape your career.", "Meeting peers from diverse industries.", "Case-study debates that sharpen your strategic thinking.", "Stepping into senior management roles.", "High-level network and leadership prep.", "Balancing class projects with a full-time job."],
+            ["Self-Directed Study", "You can learn the same frameworks from books and courses at 10% of the cost.", "Saving major tuition and building a reading list.", "Focused, practical learning with zero exam stress.", "Real skills with your savings intact.", "Massive cost savings.", "No formal university diploma on your CV."],
+            [82, 74, 78, 90, 70], [73, 35, 84, 75, 84]
+          ),
+          makeVariant(
+            ["مسار بحثي", "لو بتحب التدريس الجامعي والأبحاث، الماجستير والدكتوراه هما الطريق الوحيد والممتع ليك.", "اختيار موضوع رسالة يستهويك بجد.", "نشر أول ورقة بحثية وإحساس بالإنجاز العلمي.", "مكانة أكاديمية مرموقة واستقرار جامعي.", "تحقيق حلم التدريس والبحث العلمي.", "طول مدة الرسالة واحتياجها لصبر طويل."],
+            ["سوق الشركات", "الشركات الخاصة بتبص على الإنجاز والأرقام أكتر من الألقاب الأكاديمية.", "بناء سيرة إنجازات عملية واضحة.", "التركيز على المشاريع اللي بتجيب أرباح للشركة.", "ترقيات سريعة في القطاع الخاص.", "نمو أسرع في القطاع الخاص.", "صعوبة التدريس الجامعي بدون درجة علمية."],
+            ["Research Path", "If you love teaching and deep research, grad school is the essential and rewarding route.", "Picking a thesis topic you genuinely care about.", "Publishing your first paper with pride.", "Respected academic standing.", "Fulfilling a teaching or R&D calling.", "Long thesis timelines requiring patience."],
+            ["Corporate Track", "Private companies reward measurable impact far more than academic titles.", "Building a track record of shipped results.", "Focusing on revenue-driving projects.", "Fast climbs in the private sector.", "Faster corporate growth.", "Closed off from university professorships."],
+            [81, 75, 76, 93, 72], [75, 36, 83, 74, 81]
+          ),
+          makeVariant(
+            ["تأجيل النضج", "الدراسة بتديك سنة أو سنتين تستعد فيهم بهدوء وتحدد أنت عايز إيه من الحياة.", "بيئة جامعية محفزة للتفكير.", "وضوح أكبر في أهدافك المهنية.", "انطلاقة قوية بعد التخرج عن وعي.", "وقت للتفكير والتأهيل.", "تأخر دخول سوق العمل الكامل."],
+            ["التعلم بالممارسة", "النزول للشغل بدري بيعلمك التعامل مع الناس والضغط والفلوس من بدري.", "أول راتب وخبرة حقيقية في الشارع.", "معرفة واضحة بما يحبه السوق.", "نضج عملي مبكر.", "دخل مبكر وخبرة حقيقية.", "ضغط التوفيق بين الشغل والتعلم."],
+            ["Guided Runway", "Grad school gives you 1–2 structured years to refine your direction thoughtfully.", "Thought-provoking campus environment.", "Clearer career focus.", "Launching intentionally after graduation.", "Structured time to prepare.", "Delayed full-time earnings."],
+            ["Learn by Doing", "Jumping straight into work teaches people skills, deadlines, and money early.", "First paycheck and real-world grit.", "Knowing firsthand what the market pays for.", "Early street-smart maturity.", "Early income and experience.", "Learning while juggling full-time pressure."],
+            [79, 72, 73, 89, 74], [74, 42, 81, 78, 79]
+          ),
+          makeVariant(
+            ["شهادة أونلاين", "الدراسة أونلاين من جامعة محترمة بتديك اسم الشهادة من غير ما تسيب شغلك أو تسافر.", "تنظيم ساعتين بالليل للمحاضرات المسجلة.", "جمع بين راتبك الحالي والشهادة الجديدة.", "ترقية مستحقة بدون خسارة دخل سنتين.", "جمع الشغل والدراسة معاً.", "محتاج التزام ذاتي عالي."],
+            ["التركيز في هدف واحد", "تشتيت نفسك بين شغل تقيل ودراسة تقيلة ممكن يضيع الاتنين؛ اختار حاجة واحدة تركز فيها.", "راحة البال بعد الشغل بدون واجبات.", "تألق أكبر في وظيفتك الحالية.", "إنجاز عالي في مسار واحد واضح.", "تركيز كامل بدون احتراق نفسي.", "تأجيل الشهادة الإضافية."],
+            ["Online Degree", "An accredited online program gives you the credential without quitting your job.", "Blocking 2 evening hours for lectures.", "Keeping your salary while upgrading your degree.", "Well-earned promotion with zero lost income.", "Best of both worlds.", "Demands strong evening discipline."],
+            ["Single Focus", "Splitting yourself between heavy work and heavy study risks burnout—focus on one.", "Peaceful evenings free of homework.", "Shining brighter in your current job.", "High mastery in one clear lane.", "Full focus with zero burnout.", "Postponing the extra degree."],
+            [83, 74, 80, 90, 72], [72, 28, 84, 70, 86]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: لو الشهادة مطلوبة فعلاً في ترقيتك أو مجالك الأكاديمي اعملها؛ لو لأ، الخبرة العملية أهم.", safety: "بما إن أولويتك الأمان: ما تاخدش دراسات عليا قبل ما تشتغل سنة على الأقل وتعرف أنت عايز تتخصص في إيه.", adventure: "بما إن أولويتك التغيير: لو كليتك الحالية مش شبهك خالص، التحويل بدري أشجع وأذكى قرار." },
+          en: { balanced: "Auto-Responder suggests: Do it if your target role truly requires the degree; otherwise hands-on experience wins.", safety: "Since safety is your priority: Work at least a year first so you know exactly what to specialize in.", adventure: "Since change is your priority: If your current major feels totally wrong, switching early is the bravest move." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: خد شهادة مهنية معتمدة مدتها 3 شهور بدل سنتين ماجستير.", go: "قول أه لو متأكد إن الشهادة دي هتفتحلك باب شغل أو ترقية محددة.", wait: "استنى لو بتدرس لمجرد الهروب من سوق العمل ومش عارف هتشتغل بيها إيه.", risk: "أكبر غلطة تتجنبها: اختيار تخصص غالي جداً من غير ما تسأل الخريجين قبلك فادهم في السوق ولا لأ.", firstStep: "أول خطوة النهارده: اسأل 3 أشخاص في مجالك هل الماجستير فرق معاهم في الشغل والمرتب." },
+          en: { plan: "Backup Plan: Take a 3-month industry certificate instead of a 2-year degree.", go: "Say yes if the degree directly unlocks a specific promotion or license.", wait: "Wait if you're mainly stalling entry into the job market.", risk: "Biggest mistake: Paying steep tuition without asking alumni if it actually boosted their pay.", firstStep: "First step today: Message 3 people in your field and ask if the degree mattered." }
+        }
+      },
+
+      health_habit: {
+        title: { ar: "الصحة والعادات ونمط الحياة", en: "Health, Fitness & Daily Habits" },
+        variants: [
+          makeVariant(
+            ["طاقة وحياة جديدة", "أول أسبوعين في الجيم أو الدايت أو تبطيل عادة وحشة هما الأصعب، وبعدها جسمك ونفسيتك هيتحولوا.", "تعب في العضلات أو صداع خفيف ومقاومة من عقلك للعادة الجديدة.", "فرق واضح في شكلك ومقاس لبسك ونومك ومزاجك العام.", "صحة أقوى وحماية من أمراض كتير وثقة عالية في نفسك.", "طاقة يومية عالية وصحة نفسية وجسدية ممتازة.", "صعوبة الالتزام في أول 14 يوم بس."],
+            ["راحة مؤقتة", "هتفضل مستمتع بالراحة والأكل أو العادة القديمة دلوقتي، لكن التعب والخمول هيزيدوا بالتدريج.", "استمتاع مؤقت بدون أي قيود أو مجهود بدني.", "زيادة خفيفة في الوزن أو إرهاق سريع من أقل مجهود.", "مضاعفات صحية كان ممكن تتفاداها من بدري بسهولة.", "عدم بذل مجهود في التغيير دلوقتي.", "دفع التمن من صحتك وطاقتك بعدين."],
+            ["New Energy", "The first 14 days are the hardest; after that, your body, sleep, and mood transform.", "Sore muscles or mild headaches as your routine adjusts.", "Noticeable difference in energy, clothes fit, and sleep.", "Stronger health, lower disease risk, and high confidence.", "High daily energy and mental clarity.", "Tough first two weeks of resistance."],
+            ["Short-Term Comfort", "You enjoy comfort and old habits now, while fatigue and sluggishness slowly creep up.", "Zero restrictions or physical effort today.", "Gradual weight creep or tiring easily.", "Avoidable health issues down the road.", "Zero effort required right now.", "Paying the price in energy later."],
+            [90, 78, 82, 92, 88], [52, 20, 70, 40, 62]
+          ),
+          makeVariant(
+            ["انضباط تدريجي", "لما تبدأ بخطوات بسيطة (مشي 20 دقيقة أو تقليل السكر تدريجياً)، جسمك بيتقبل التغيير من غير صدمة.", "شعور بالإنجاز كل يوم تخلص فيه هدفك الصغير.", "الروتين الصحي بقى جزء تلقائي من يومك من غير معاناة.", "جسم رشيق وعادات مستدامة مدى الحياة.", "استمرارية طويلة بدون حرمان قاسي.", "النتائج بتاخد وقت أطول شوية بس مضمونة."],
+            ["التأجيل المستمر", "جملة 'هبدأ من يوم السبت الجاي' هتفضل تتكرر لشهور والنتيجة إن الوضع يفضل زي ما هو.", "استمرار نفس العادات اليومية القديمة.", "إحساس بالذنب الخفيف كل ما تبص في المراية.", "صعوبة أكبر في البداية كل ما السن يكبر.", "عدم التغيير دلوقتي.", "انخفاض الثقة والطاقة مع الوقت."],
+            ["Steady Progress", "Starting small—20-minute walks or cutting sugar gradually—helps your body adapt smoothly.", "A daily win every time you hit your small target.", "Healthy habits run on autopilot without willpower battles.", "Sustainable fitness for life.", "Long-term consistency without burnout.", "Results arrive gradually rather than overnight."],
+            ["Endless Delay", "'I'll start next Monday' repeats for months while everything stays the same.", "Continuing old comfort routines.", "Quiet guilt creeping in each month.", "Harder to start as years go by.", "Zero immediate change.", "Dipping confidence and stamina."],
+            [88, 74, 84, 90, 90], [50, 18, 68, 38, 58]
+          ),
+          makeVariant(
+            ["تبطيل عادة ضارة", "أصعب معركة هي أول 72 ساعة؛ لو عديتهم، كيمياء مخك بتبدأ تتنظف وتسترد حريتك.", "تقلبات مزاجية خفيفة بتقاومها بالمشي وشرب المية.", "توفير فلوس كتير وتحسن رهيب في النفس والتركيز.", "عمر أطول وجودة حياة أفضل بكتير ليك ولعيلتك.", "تحرر كامل من أي إدمان أو عادة مضرة.", "توتر أول كام يوم بس وبيعدي."],
+            ["بقاء التعود", "هتستمر العادة تتحكم في مزاجك وتصرفك وتاخد من صحتك وجيبك يوم بعد يوم.", "تسكين مؤقت للتوتر بالعادة القديمة.", "زيادة الاعتماد عليها وصعوبة أكتر في تركها.", "تأثير واضح على الصحة والميزانية.", "مفيش أعراض انسحاب دلوقتي.", "خسارة مستمرة في الصحة والمال."],
+            ["Breaking Free", "The first 72 hours are the real battle; past that, your brain resets and you reclaim freedom.", "Mild cravings managed with walks and water.", "Big money saved and sharper breathing and focus.", "Longer, healthier years with your loved ones.", "Total freedom from a draining habit.", "A few restless days early on."],
+            ["Staying Hooked", "The habit keeps steering your mood while draining your health and wallet daily.", "Temporary stress relief through the old habit.", "Stronger dependence making it harder to quit later.", "Visible toll on health and budget.", "No withdrawal discomfort today.", "Ongoing health and money drain."],
+            [92, 82, 85, 95, 90], [45, 20, 62, 35, 50]
+          ),
+          makeVariant(
+            ["نوم وتركيز", "تظبيط مواعيد النوم والبعد عن الشاشات بالليل بيضاعف تركيزك ومزاجك تاني يوم الصبح.", "تحدي إنك تقفل الموبايل قبل النوم بساعة.", "نوم عميق واستيقاظ بنشاط من غير منبهات كتير.", "صحة ذهنية ومناعة أقوى على المدى الطويل.", "صفاء ذهني وإنتاجية مضاعفة.", "فوات السهر والفرجة بالليل في الأول."],
+            ["سهر عشوائي", "السهر بيديك وهم الوقت الفاضي بالليل، بس بيسرق طاقة اليوم كله تاني يوم.", "تصفح الموبايل لحد الفجر.", "صداع وقلة تركيز واعتماد على الكافيين.", "إرهاق مزمن واضطراب في الساعة البيولوجية.", "ساعات سهر هادية بالليل.", "تعب وإرهاق طول النهار."],
+            ["Sleep Reset", "Fixing your sleep schedule and cutting late screens doubles next-day focus.", "Putting your phone away 1 hour before bed.", "Deeper sleep and waking up refreshed.", "Stronger immunity and mental sharpness.", "Clear mind and double productivity.", "Missing late-night scrolling at first."],
+            ["Late-Night Drift", "Staying up late feels like bonus free time, yet steals tomorrow's energy.", "Scrolling until 3 AM.", "Brain fog and heavy caffeine reliance.", "Chronic fatigue and disrupted rhythm.", "Quiet late-night hours.", "Sluggish days."],
+            [89, 70, 86, 88, 92], [51, 22, 66, 42, 54]
+          ),
+          makeVariant(
+            ["طاقة نفسية", "الرياضة المنتظمة أقوى مضاد توتر طبيعي؛ بتخرج الطاقة السلبية وبتحسن نظرتك للحياة.", "تحسن فوري في المزاج بعد أول تمرين.", "هدوء أعصاب في التعامل مع ضغوط الشغل.", "شخصية متزنة ومليانة حيوية.", "تخفيف التوتر والقلق طبيعياً.", "إيجاد 40 دقيقة في جدولك 3 مرات أسبوعياً."],
+            ["كبت التوتر", "بدون حركة، ضغوط الشغل والحياة بتتخزن في جسمك كشد عضلي وأرق.", "تراكم التوتر من غير منفذ صحي.", "عصبية أسرع وتعب في الضهر والرقبة.", "حاجة لعلاجات ومسكنات بعدين.", "توفير وقت التمرين.", "تراكم الضغط النفسي والجسدي."],
+            ["Natural Stress Relief", "Regular exercise is nature's strongest stress reliever—it clears anxiety fast.", "Instant mood lift after your very first workout.", "Calmer reactions to daily work pressure.", "A vibrant, resilient mindset.", "Natural anxiety and stress relief.", "Carving out 40 minutes 3x a week."],
+            ["Bottled Stress", "Without movement, daily stress settles into tight muscles and restless nights.", "Tension building with no physical outlet.", "Shorter fuse and stiff neck/back.", "Needing more meds or fixes later.", "Saving workout time.", "Accumulating physical tension."],
+            [91, 76, 83, 91, 93], [49, 19, 67, 41, 52]
+          ),
+          makeVariant(
+            ["قدوة حلوة", "اهتمامك بصحتك بيشجع أهلك وولادك يقلدوك وتتحول صحتكم كلها للأحسن.", "حماس في البيت لما يشوفوك ملتزم.", "تغيير أكل البيت كله لصحي أكتر.", "أسرة نشيطة وصحية وسعيدة.", "تأثير إيجابي على كل اللي حواليك.", "مقاومة العزومات والأكل الجاهز في الأول."],
+            ["التبعية للروتين", "الأكل السريع والكسل بيعدي كل اللي في البيت، وبيخلي التغيير أصعب بعدين.", "مشاركة البيت في الأكل الدسم والسهر.", "تعود الجميع على نمط حياة خامل.", "صعوبة تغيير عادات الأسرة لاحقاً.", "انسجام مع العادات الحالية.", "تأثر صحة الجميع على المدى البعيد."],
+            ["Leading by Example", "Taking care of your health inspires your family to follow, lifting everyone's habits.", "Family cheering your consistency.", "Healthier meals becoming normal at home.", "An active, thriving household.", "Positive ripple effect on loved ones.", "Resisting takeout temptations early on."],
+            ["Same Routine", "Fast food and lounging are contagious at home, making change harder later.", "Joining in on heavy late-night meals.", "Everyone settling into low-energy habits.", "Harder to shift family habits later.", "Blending into current habits.", "Long-term health impact on everyone."],
+            [89, 75, 84, 90, 89], [53, 20, 68, 43, 57]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: ابدأ بـ 20% فقط من الخطة المثالية؛ المشي ربع ساعة أحسن من خطة جيم مثالية ما بتنفذهاش.", safety: "بما إن أولويتك الأمان: اعمل فحص طبي بسيط قبل أي نظام قاسي وامشي على نظام متوازن.", adventure: "بما إن أولويتك التغيير: ادخل تحدي 30 يوم مع صديق يشجعك وتابعوا بعض يومياً." },
+          en: { balanced: "Auto-Responder suggests: Start with 20% of the ideal plan—a 15-minute walk beats a perfect gym plan you never start.", safety: "Since safety is your priority: Get a quick checkup before intense training and avoid crash diets.", adventure: "Since change is your priority: Join a 30-day challenge with a friend to stay accountable." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: بدل ما تمنع حاجة فجأة، استبدلها ببديل صحي لذيذ لمدة أسبوعين.", go: "قول أه فوراً؛ الصحة هي القرار الوحيد اللي مفيش فيه أي مخاطرة لو اتعمل صح.", wait: "ما تستناش! بس قلل الشدة لو عندك إصابة أو محتاج استشارة دكتور الأول.", risk: "أكبر غلطة تتجنبها: البدء بحماس مبالغ فيه أول يومين (حرمان كامل أو تمرين عنيف) فتيأس في اليوم الرابع.", firstStep: "أول خطوة النهارده: انزل امشي 20 دقيقة أو اشرب لترين مية ونام بدري ساعة." },
+          en: { plan: "Backup Plan: Swap one unhealthy snack for a tasty healthy option for 2 weeks instead of banning everything.", go: "Say yes today—health is the one bet with near-zero downside when done smartly.", wait: "Don't wait—just scale down intensity if you have an injury or need a doctor's clearance.", risk: "Biggest mistake: Going 100% extreme on day 1 and quitting by day 4.", firstStep: "First step today: Walk 20 minutes, drink 2L of water, and sleep 1 hour earlier." }
+        }
+      },
+
+      social_family: {
+        title: { ar: "الأسرة والاستقلال والعلاقات الاجتماعية", en: "Family, Moving Out & Boundaries" },
+        variants: [
+          makeVariant(
+            ["استقلال ونضج", "الاستقلال في سكن أو وضع حدود صحية هيزود اعتمادك على نفسك وهيحسن علاقتك بأهلك لما تزورهم بحب.", "تنظيم المكان الجديد وإحساس غريب وممتع بالخصوصية والهدوء.", "اتعلمت تدير شؤون بيتك وميزانيتك، وبقيت تروح لأهلك وأنت مشتاقلهم.", "شخصية ناضجة ومسؤولة تماماً، وعلاقة عائلية قايمة على الاحترام.", "خصوصية كاملة وتوفير وقت المواصلات وتطوير المسؤولية.", "تكلفة الإيجار ومصاريف المعيشة لوحدك."],
+            ["دفء وتوفير", "البقاء مع العيلة بيوفرلك مصاريف ضخمة وبيديك ونس يومي، بس ممكن يقلل مساحة خصوصيتك شوية.", "استمرار اللمة والأكل البيتي الدافي بدون أي مصاريف سكن.", "تحويش مبلغ كبير من الفلوس اللي كانت هتروح للإيجار.", "علاقة مترابطة مع الأهل ووقوفك جنبهم في كبرهم.", "توفير مالي كبير ووجود الأهل حواليك.", "تأخر تعلم إدارة البيت بالكامل وقلة الخصوصية أحياناً."],
+            ["Independence", "Moving out or setting healthy boundaries builds self-reliance and makes family visits sweeter.", "Setting up your own space with peaceful privacy.", "Mastering budgets and chores while missing family warmly.", "Mature, responsible independence with respectful family ties.", "Full privacy and closer commute.", "Rent and solo utility bills."],
+            ["Warmth & Savings", "Staying with family saves huge money and gives daily company, with less personal privacy.", "Warm family dinners with zero rent bills.", "Saving a big chunk of income every month.", "Close family bond and mutual support.", "Major savings and loving company.", "Less privacy and delayed solo-living skills."],
+            [82, 84, 66, 92, 80], [74, 28, 86, 62, 78]
+          ),
+          makeVariant(
+            ["حدود صحية", "لما تضع حدود واضحة مع الأصحاب أو الأقارب المرهقين، بتحمي طاقتك وتخلي علاقاتك أنضف.", "مواجهة مهذبة أو تقليل الاحتكاك بالتدريج من غير مشاكل.", "بقيت حواليك ناس بتدعمك بجد وتختفي الدراما من حياتك.", "دايرة علاقات صغيرة بس نقية وبتضيفلك.", "راحة نفسية وحماية من الاستغلال أو الطاقة السلبية.", "عتاب بسيط من بعض الناس في الأول."],
+            ["المجاملة على حساب النفس", "هتحافظ على رضا كل الناس ظاهرياً، بس هتفضل تعبان من جواك عشان بتيجي على نفسك.", "تجنب أي زعل أو نقاش صريح مع اللي حواليك.", "تراكم الضغط بسبب قول 'حاضر' على حاجات مش مناسباك.", "إحساس إن حياتك ملك لغيرك مش ليك.", "مفيش مواجهات دلوقتي.", "استنزاف مستمر لطاقتك ووقتك."],
+            ["Healthy Boundaries", "Setting clear boundaries with draining people protects your energy and cleans up your circle.", "Polite, firm distance without unnecessary drama.", "Surrounded by supportive people with far less stress.", "A smaller, healthier circle that lifts you up.", "Peace of mind and protection from burnout.", "Mild pushback from people used to no limits."],
+            ["People-Pleasing", "You keep everyone smiling on the outside while feeling drained inside.", "Avoiding awkward conversations.", "Resentment building from saying yes when you mean no.", "Feeling your life belongs to others' expectations.", "No immediate confrontation.", "Constant drain on time and energy."],
+            [84, 76, 78, 88, 88], [54, 20, 74, 48, 52]
+          ),
+          makeVariant(
+            ["ترتيب الأولويات", "اختيار بيئة هادية ومستقلة بيفرق جداً في تركيزك في الشغل والدراسة.", "ترتيب جدولك بهدوء في مكانك الجديد.", "إنجاز أكبر في شغلك ومشاريعك الشخصية.", "حياة منظمة ومتزنة بين شغلك وزياراتك العائلية.", "تركيز أعلى وإنتاجية مضاعفة.", "القيام بكل شغل البيت والمشتريات بنفسك."],
+            ["الدعم المتبادل", "وجودك في وسط أهلك بيديك أمان وسند في الأيام الصعبة ما يتعوضش.", "مساعدة الأهل وتبادل الاهتمام اليومي.", "استقرار نفسي ومادي مريح.", "ذكريات عائلية دافية مش هتندم عليها.", "مساندة عائلية فورية في أي ظرف.", "بعض التنازلات في الهدوء الشخصي."],
+            ["Deep Focus", "A quiet, independent space dramatically improves your focus for work and study.", "Setting up a calm, organized daily routine.", "Noticeably higher output on personal projects.", "Balanced life between solo work and family visits.", "Sharper focus and higher output.", "Handling all groceries and chores solo."],
+            ["Mutual Support", "Living with family gives irreplaceable backup during tough weeks.", "Helping each other out daily.", "Comfortable financial and emotional stability.", "Warm family memories you'll cherish.", "Immediate support in any crisis.", "Less quiet solo time."],
+            [80, 80, 70, 90, 82], [75, 25, 85, 64, 80]
+          ),
+          makeVariant(
+            ["تطوير الشخصية", "الاعتماد على النفس في كل تفصيلة بيصقل شخصيتك وبيخليك قد أي مسؤولية.", "تعلم الطبخ وإدارة الفواتير والتصرف في الأعطال.", "ثقة كبيرة إنك تقدر تشيل بيت كامل لوحدك.", "جاهزية تامة للزواج وتكوين أسرة مستقرة.", "بناء مهارات الحياة الأساسية.", "أخطاء بسيطة في الأول زي نسيان فاتورة أو طبخة باظت."],
+            ["الأولوية للادخار", "لو هدفك تحوش مقدم شقة أو جواز خلال سنتين، القعدة مع الأهل هي أسرع طريق للهدف ده.", "تحويل مبلغ الإيجار بالكامل لحساب التحويش.", "تحقيق هدفك المالي في نص الوقت.", "امتلاك سكنك الخاص بدري بدون إيجارات.", "وصول أسرع للامتلاك.", "الصبر على قلة المساحة الشخصية شوية."],
+            ["Life Skills", "Handling every detail solo sharpens your character and readiness for anything.", "Learning cooking, budgeting, and home fixes.", "Confidence that you can run a whole household.", "Full readiness for marriage or long-term partnership.", "Essential real-world life skills.", "Minor early hiccups like burnt dinners."],
+            ["Save for Ownership", "If your goal is buying a home in 2 years, staying with family gets you there twice as fast.", "Routing saved rent straight into your savings.", "Hitting your down-payment target in half the time.", "Owning your own place sooner.", "Faster path to ownership.", "Patience with less personal space."],
+            [83, 82, 68, 93, 79], [76, 27, 89, 66, 80]
+          ),
+          makeVariant(
+            ["قرب من الشغل", "السكن جنب شغلك بيوفرلك 15 ساعة أسبوعياً كانت بتضيع في المواصلات.", "وصول للشغل في 10 دقايق بدل ساعة ونص.", "استغلال الوقت الموفر في الراحة والرياضة.", "صحة أحسن وتركيز أعلى طول الأسبوع.", "توفير وقت ومجهود يومي ضخم.", "دفع إيجار شهري مقابل الوقت."],
+            ["الونس اليومي", "رجوعك البيت تلاقي حد مستنيك ويسأل عليك بيهون تعب اليوم كله.", "ضحكة ولمة على العشا تنسيك تعب الشغل.", "ترابط أسري دافي يبعد عنك الوحدة.", "سعادة عائلية وذكريات يومية.", "دفء بشري وونس مستمر.", "ساعات أطول في المواصلات."],
+            ["Near Work", "Living near your office saves up to 15 hours a week otherwise lost in traffic.", "A 10-minute walk instead of a 90-minute commute.", "Using saved hours for rest and workouts.", "Better health and energy all week.", "Massive daily time savings.", "Paying monthly rent for that time."],
+            ["Daily Company", "Coming home to people who care makes a hard workday melt away.", "Warm dinner conversations after work.", "Strong family bond shielding against loneliness.", "Everyday warmth and shared laughs.", "Constant human warmth.", "Longer daily commutes."],
+            [85, 78, 70, 88, 84], [75, 24, 84, 62, 82]
+          ),
+          makeVariant(
+            ["تغيير البيئة", "أحياناً الخروج من بيئة فيها توتر مستمر بيكون هو العلاج الوحيد عشان نفسيتك تتنفس.", "إحساس فوري بالهدوء والسيطرة على يومك.", "تحسن واضح في أعصابك ونومك.", "حياة متزنة وعلاقة أهدى بأهلك من بعيد.", "حماية صحتك النفسية.", "تنظيم الميزانية بدقة عشان تستمر."],
+            ["التفاهم الداخلي", "قبل ما تمشي، قاعدة صراحة ومحبة مع أهلك ممكن تحل 80% من أسباب الضيق.", "كلام هادي ومباشر عن احتياجك للمساحة.", "احترام متبادل وتفاهم أكبر جوه البيت.", "حياة أسرية أهدى بدون تكلفة إضافية.", "حل المشكلة بأقل تكلفة.", "يحتاج مرونة واستماع من الطرفين."],
+            ["Fresh Environment", "Sometimes stepping out of a tense home environment is the best medicine for your mind.", "Instant calm and control over your space.", "Better sleep and steadier nerves.", "Balanced life and calmer ties from a healthy distance.", "Protecting mental well-being.", "Strict budgeting to sustain it."],
+            ["Heart-to-Heart", "Before moving out, an honest, loving talk at home can solve 80% of the friction.", "Calmly expressing your need for personal space.", "Greater mutual respect under one roof.", "Peaceful home life with zero extra rent.", "Solving friction at zero cost.", "Requires openness from both sides."],
+            [84, 81, 69, 90, 85], [72, 26, 83, 65, 79]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: لو السبب الشغل والمواصلات ودخلك يسمح، استقل بس خلي زياراتك لأهلك أسبوعية منتظمة.", safety: "بما إن أولويتك الأمان: جرب تقعد في سكن مشترك أو قريب من أهلك الأول عشان التكلفة والونس.", adventure: "بما إن أولويتك التغيير: الاستقلال بيعلمك في شهور حاجات ما كنتش هتتعلمها في سنين." },
+          en: { balanced: "Auto-Responder suggests: If it's for work/commute and fits your budget, move out while keeping regular weekly visits.", safety: "Since safety is your priority: Try a shared flat or stay nearby to keep costs low and support close.", adventure: "Since change is your priority: Living independently teaches you in months what takes years at home." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: جرب تقعد لوحدك شهرين كفترة تجريبية قبل ما تلتزم بعقد إيجار سنوي.", go: "قول أه لو مصاريف السكن مش هتاخد أكتر من ثلث دخلك، وأهلك مطمنين عليك.", wait: "استنى لو أهلك محتاجين وجودك جنبهم صحياً أو مادياً في الفترة دي.", risk: "أكبر غلطة تتجنبها: القطيعة أو الخلاف مع الأهل وقت الاستقلال؛ خد الخطوة بحب ورضا.", firstStep: "أول خطوة النهارده: احسب ميزانية السكن والفواتير والأكل لمدة شهر كامل." },
+          en: { plan: "Backup Plan: Try a 2-month short-term sublet before signing a full-year lease.", go: "Say yes if rent stays under a third of your income and family ties remain warm.", wait: "Wait if your family genuinely needs your daily care or financial help right now.", risk: "Biggest mistake: Leaving on bad terms—make the move with warmth and respect.", firstStep: "First step today: Budget rent, utilities, and groceries for a full month." }
+        }
+      },
+
+      general: {
+        title: { ar: "قرار حياتي مفتوح", en: "Open Life Decision" },
+        variants: [
+          makeVariant(
+            ["تجربة واكتشاف", "إنك تاخد الخطوة هيكسر الجمود وهيفتحلك زاوية رؤية جديدة عن نفسك وقدراتك.", "طاقة متجددة وحماس إنك أخيراً بتتحرك بدل الوقوف مكانك.", "اتجاوزت صدمة البداية وبقيت فاهم قواعد اللعبة الجديدة.", "القرار بقى علامة مميزة في قصتك، وحسيت برضا إنك حاولت.", "تجدد الحياة واكتساب خبرة عملية مباشرة.", "مجهود التكيف مع التغيير في أول فترة."],
+            ["توازن وهدوء", "هتحافظ على هدوء يومك وتبعد عن المفاجآت، بس الفضول ناحية النتيجة التانية هيفضل موجود.", "استقرار فوري وعدم تغيير أي خطط يومية.", "حياة هادية ومنظمة بدون مطبات كبيرة.", "سلام نفسي وتركيز في أولوياتك الحالية.", "توفير الطاقة والبعد عن أي توتر مفاجئ.", "ثبات الوضع الحالي بدون قفزات جديدة."],
+            ["Explore & Grow", "Taking the leap breaks stagnation and reveals new strengths in yourself.", "Fresh energy finally moving forward instead of standing still.", "Past the early learning curve, you master the new rhythm.", "This choice becomes a defining milestone you're proud you tried.", "Renewed momentum and firsthand wisdom.", "Early effort adapting to change."],
+            ["Calm Stability", "You keep your days peaceful and predictable, though curiosity about the other path lingers.", "Immediate calm with zero disruption.", "Smooth, steady days free from big bumps.", "Inner peace and focus on current priorities.", "Saving energy and avoiding sudden stress.", "Steady state without major leaps."],
+            [83, 86, 65, 90, 70], [70, 30, 85, 55, 84]
+          ),
+          makeVariant(
+            ["كسر الخوف", "أغلب المخاوف اللي في دماغنا بتختفي بمجرد ما ناخد أول خطوة عملية على الأرض.", "إحساس غريب بالثقة إنك قدرت تواجه ترددك.", "فرص جديدة ظهرت في طريقك بسبب تحركك ده.", "شخصية أجرأ وأقدر على اتخاذ القرارات الكبيرة.", "التخلص من التردد وبناء الثقة بالنفس.", "احتمال ظهور عقبات صغيرة تحتاج مرونة."],
+            ["التمهل والحكمة", "أحياناً عدم التحرك في الوقت الغلط بيكون أذكى قرار يحميك من خسارة ما لهاش داعي.", "مراقبة الوضع بهدوء وجمع معلومات أكتر.", "ظهور فرص أوضح أو شروط أفضل من غير استعجال.", "ثبات مالي ونفسي وقرارات أنضج.", "تجنب العجلة والقرارات الانفعالية.", "احتمال فوات بعض الفرص السريعة."],
+            ["Breaking Fear", "Most worries in our heads shrink the moment we take the first real step.", "Sudden confidence from facing your hesitation.", "New doors open simply because you started moving.", "Bolder character capable of big decisions.", "Replacing overthinking with confidence.", "Small bumps requiring flexibility."],
+            ["Wise Patience", "Not rushing at the wrong moment can be the smartest move, shielding you from needless loss.", "Observing calmly and gathering better data.", "Clearer options or better terms surfacing later.", "Steady finances and wiser timing.", "Avoiding impulsive choices.", "Missing fast-moving windows."],
+            [85, 88, 64, 92, 72], [72, 26, 86, 60, 86]
+          ),
+          makeVariant(
+            ["تغيير المسار", "التغيير المدروس بيجدد روحك ويخرجك من دايرة الملل؛ حتى لو النتيجة 70% فهي مكسب.", "تفاصيل جديدة في يومك تدي لحياتك طعم مختلف.", "تأقلم كامل مع الوضع الجديد واكتشاف مهارات مخفية فيك.", "خبرة غنية تحكيها وتفيد بيها غيرك.", "اكتشاف إمكانيات جديدة في نفسك.", "ترك منطقة الراحة المألوفة."],
+            ["الحفاظ على المكتسبات", "هتحافظ على اللي بنيته لحد دلوقتي وما تغامرش بيه إلا لما يكون البديل مضمون.", "استمرار شغلك وحياتك بشكل مستقر ومضمون.", "تراكم نتائج خطتك الحالية بهدوء.", "استقرار طويل المدى بعيد عن المغامرات.", "حماية ما تم إنجازه بالفعل.", "قلة المفاجآت الإيجابية الكبيرة."],
+            ["Fresh Chapter", "Thoughtful change refreshes your spirit; even a 70% win is a huge upgrade over boredom.", "New daily details bringing fresh energy.", "Full adaptation and discovering hidden strengths.", "Rich experience you'll share to help others.", "Unlocking untapped potential.", "Leaving a cozy comfort zone."],
+            ["Protecting Gains", "You guard what you've already built and only risk it when the upside is proven.", "Steady continuation of your current track.", "Quietly compounding current results.", "Long-term stability free of gambles.", "Protecting hard-earned progress.", "Fewer big positive surprises."],
+            [84, 85, 66, 91, 71], [71, 28, 87, 58, 85]
+          ),
+          makeVariant(
+            ["أولوية التجربة", "احنا بنندم أكتر على الحاجات اللي ما جربناهاش مش على الحاجات اللي جربناها واتعلمنا منها.", "أول خطوة بتديك وضوح أكتر من 100 ساعة تفكير.", "حياتك بقت مليانة حركة وتجارب حقيقية.", "رضا داخلي إنك عشت حياتك بشجاعة.", "عدم الندم واكتساب حكمة التجربة.", "احتمال تعب مؤقت في البداية."],
+            ["أولوية الراحة", "مش كل معركة لازم ندخلها؛ أحياناً توفير طاقتك للي عندك هو قمة النضج.", "تركيز في الحاجات المستقرة اللي بتحبها.", "حياة أهدى وأقل صدامات.", "سلام داخلي ورضا بالمتاح.", "حفظ الطاقة والهدوء.", "تساؤل عابر عن البديل."],
+            ["Bias for Action", "We regret the chances we didn't take far more than the ones we tried and learned from.", "One action gives more clarity than 100 hours of overthinking.", "Life feels vivid and full of real momentum.", "Deep satisfaction knowing you lived boldly.", "Zero regret and lived wisdom.", "Temporary early effort."],
+            ["Peace Priority", "Not every battle needs fighting; saving energy for what you love is real maturity.", "Focusing on the steady things you value.", "Calmer weeks with fewer shocks.", "Contentment and inner quiet.", "Conserving energy and calm.", "Passing curiosity about the road not taken."],
+            [86, 87, 65, 92, 73], [70, 25, 86, 56, 87]
+          ),
+          makeVariant(
+            ["مرونة التراجع", "لو القرار ينفع ترجع فيه لو ما عجبكش، فالمخاطرة شبه معدومة والمكسب مضمون.", "تجربة خفيفة بدون خوف من الخسارة الدائمة.", "تقييم صريح بعد كام شهر: يا تكمل يا ترجع بخبرة.", "قدرة أسرع على اتخاذ القرارات مستقبلاً.", "مخاطرة محسوبة ومكسب معرفي.", "تغيير مؤقت في جدولك."],
+            ["تجنب التشتت", "التركيز على مسار واحد ثابت بيديك نتايج أعمق من التنقل بين أفكار كتير.", "تثبيت خطتك الحالية بدون تشتيت.", "تعمق وإتقان في طريقك الحالي.", "إنجازات متراكمة وواضحة.", "تركيز عالي واستمرارية.", "بطء التنوع في التجارب."],
+            ["Two-Way Door", "If the decision is reversible, your real risk is near zero and the learning is guaranteed.", "Testing lightly with no permanent trap.", "Honest review in a few months: double down or pivot back.", "Faster, sharper decision-making for life.", "Low risk, guaranteed insight.", "Temporary schedule shift."],
+            ["Stay Focused", "Staying on one clear track produces deeper results than chasing every new idea.", "Keeping your current plan intact.", "Deeper mastery in your current lane.", "Clear, compounding achievements.", "High focus and consistency.", "Less variety of experiences."],
+            [84, 83, 72, 89, 76], [73, 27, 87, 61, 85]
+          ),
+          makeVariant(
+            ["نقطة تحول", "القرارات الكبيرة هي اللي بتقسم حياتنا لـ 'قبل وبعد'؛ خطوتك دي ممكن تكون بداية أجمل فصل.", "شعور إنك بتكتب صفحة جديدة بإيدك.", "تغيرات إيجابية متتالية ما كنتش متوقعها.", "تحول واضح في مسار حياتك للأفضل.", "فتح أبواب جديدة غير متوقعة.", "رهبة البداية من المجهول."],
+            ["الاستعداد للمستقبل", "تأجيل الخطوة دلوقتي معناه إنك بتجهز نفسك عشان لما تاخدها بعدين تنجح من أول مرة.", "وضع خطة تحضير هادية.", "نضج أكبر وجاهزية أعلى.", "تنفيذ مثالي في التوقيت الصح.", "تقليل احتمالات الفشل لاحقاً.", "انتظار التوقيت المناسب."],
+            ["Turning Point", "Big choices split life into 'before and after'—this could start your best chapter.", "Feeling like you're writing a fresh page.", "Positive domino effects you didn't anticipate.", "A clear upward shift in your life path.", "Unlocking unexpected new doors.", "Natural fear of the unknown."],
+            ["Smart Prep", "Pausing now lets you prepare so when you finally move, you nail it on the first try.", "Drafting a calm prep checklist.", "Stronger readiness and timing.", "Executing smoothly at the right moment.", "Lower risk of early failure.", "Waiting for the right window."],
+            [85, 89, 64, 93, 71], [72, 29, 85, 62, 84]
+          )
+        ],
+        advice: {
+          ar: { balanced: "المجيب الآلي بيقترح: اسأل نفسك هل القرار ده قابل للتراجع لو ما عجبكش؟ لو ينفع تتراجع، جربه فوراً.", safety: "بما إن أولويتك الأمان: جهز خطة بديلة واضحة قبل ما تاخد الخطوة.", adventure: "بما إن أولويتك التغيير: الحياة بتكافئ اللي بيجربوا أكتر من اللي بيتفرجوا." },
+          en: { balanced: "Auto-Responder suggests: Ask if this is a reversible decision—if you can undo it, test it right away.", safety: "Since safety is your priority: Have a clear backup plan ready before taking the leap.", adventure: "Since change is your priority: Life rewards the people in the arena far more than spectators." }
+        },
+        followups: {
+          ar: { plan: "الخطة البديلة: جرب نسخة مصغرة من القرار لمدة أسبوع واحد قبل الالتزام الكامل.", go: "قول أه لو القرار بيقربك من الشكل اللي تحب تكون عليه بعد سنة.", wait: "استنى لو بتاخد القرار تحت ضغط عصبي أو زعل مؤقت.", risk: "أكبر غلطة تتجنبها: إنك تسأل ناس كتير متشائمة قبل ما تاخد قرارك.", firstStep: "أول خطوة النهارده: اكتب 3 مميزات و3 مخاطر حقيقية للقرار على ورقة وشوف الكفة الأتقل." },
+          en: { plan: "Backup Plan: Test a tiny 7-day version of this choice before committing fully.", go: "Say yes if it moves you closer to who you want to be a year from now.", wait: "Wait if you're deciding in anger, panic, or temporary stress.", risk: "Biggest mistake: Polling overly pessimistic people before making your own call.", firstStep: "First step today: Write 3 real upsides and 3 real risks on paper and weigh them." }
+        }
+      }
+    };
+
+    const state = {
+      lang: "ar",
+      priority: "balanced",
+      currentCategory: "general",
+      currentVariant: 0,
+      currentQuery: "",
+      history: [],
+      chart: null
+    };
+
+    // ---- Language Detection ----
+    function detectQueryLanguage(text) {
+      const hasArabic = /[\u0600-\u06FF]/.test(text);
+      const hasLatin = /[a-zA-Z]/.test(text);
+      if (hasLatin && !hasArabic) return "en";
+      return "ar";
+    }
+
+    // ---- Storage Helpers ----
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem("lkm_auto_history_v3");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.history = parsed;
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+      document.getElementById("historyCount").textContent = String(state.history.length);
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem("lkm_auto_history_v3", JSON.stringify(state.history.slice(0, 25)));
+      } catch (e) {
+        // Ignore storage errors
+      }
+      document.getElementById("historyCount").textContent = String(state.history.length);
+    }
+
+    // ---- UI Helpers ----
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyLanguageUI(lang) {
+      state.lang = lang;
+      const t = UI_TEXT[lang];
+      const isEn = lang === "en";
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isEn ? "ltr" : "rtl";
+
+      document.getElementById("brandTitle").textContent = t.brand;
+      document.getElementById("langToggleLabel").textContent = t.langToggle;
+      document.getElementById("resetLabel").textContent = t.reset;
+      document.getElementById("historyBtnLabel").textContent = t.historyBtn;
+      document.getElementById("botTitle").textContent = t.botTitle;
+      document.getElementById("botSubtitle").textContent = t.botSubtitle;
+      document.getElementById("onlineLabel").textContent = t.online;
+      document.getElementById("chooseTopicLabel").textContent = t.chooseTopic;
+      document.getElementById("userQuery").placeholder = t.placeholder;
+      document.getElementById("submitBtnLabel").textContent = t.submit;
+      document.getElementById("priorityPrefix").textContent = t.priorityPrefix;
+
+      document.querySelectorAll(".priority-btn").forEach(btn => {
+        const key = btn.getAttribute("data-priority");
+        btn.textContent = t.priorities[key];
+      });
+
+      document.getElementById("nextAngleLabel").textContent = t.nextAngle;
+      document.getElementById("copyLabel").textContent = t.copy;
+      document.getElementById("sc1Tag").textContent = t.sc1Tag;
+      document.getElementById("sc1Title").textContent = t.sc1Title;
+      document.getElementById("sc2Tag").textContent = t.sc2Tag;
+      document.getElementById("sc2Title").textContent = t.sc2Title;
+      document.getElementById("chooseDoLabel").textContent = t.chooseDo;
+      document.getElementById("chooseDontLabel").textContent = t.chooseDont;
+      document.getElementById("chartTitle").textContent = t.chartTitle;
+      document.getElementById("chartScaleLabel").textContent = t.chartScale;
+      document.getElementById("followupsTitle").textContent = t.followupsTitle;
+      document.getElementById("historyModalTitle").textContent = t.historyTitle;
+      document.getElementById("clearHistoryBtn").textContent = t.clearAll;
+
+      // Timeline border direction
+      const doTl = document.getElementById("doTimelineBox");
+      const dontTl = document.getElementById("dontTimelineBox");
+      if (isEn) {
+        doTl.className = "space-y-2.5 border-l-2 border-teal-500/40 pl-4";
+        dontTl.className = "space-y-2.5 border-l-2 border-blue-500/40 pl-4";
+      } else {
+        doTl.className = "space-y-2.5 border-r-2 border-teal-500/40 pr-4";
+        dontTl.className = "space-y-2.5 border-r-2 border-blue-500/40 pr-4";
+      }
+
+      document.querySelectorAll(".tl-week").forEach(el => el.textContent = t.week);
+      document.querySelectorAll(".tl-months").forEach(el => el.textContent = t.months);
+      document.querySelectorAll(".tl-years").forEach(el => el.textContent = t.years);
+      document.querySelectorAll(".pro-label").forEach(el => el.textContent = t.pro);
+      document.querySelectorAll(".con-label").forEach(el => el.textContent = t.con);
+
+      renderCategoryButtons();
+      renderFollowupButtons();
+    }
+
+    function renderCategoryButtons() {
+      const catContainer = document.getElementById("categoryButtons");
+      const lang = state.lang;
+      catContainer.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" data-cat="${cat.id}" data-sample="${escapeHtml(lang === "en" ? cat.sampleEn : cat.sampleAr)}" class="cat-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          ${lang === "en" ? cat.en : cat.ar}
+        </button>
+      `).join("");
+
+      catContainer.querySelectorAll(".cat-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sample = btn.getAttribute("data-sample");
+          const catId = btn.getAttribute("data-cat");
+          document.getElementById("userQuery").value = sample;
+          processAutoResponse(sample, catId);
+        });
+      });
+    }
+
+    function renderFollowupButtons() {
+      const t = UI_TEXT[state.lang].followups;
+      const styles = {
+        plan: "text-teal-200",
+        go: "text-emerald-200",
+        wait: "text-amber-200",
+        risk: "text-rose-200",
+        firstStep: "text-blue-200"
+      };
+      const container = document.getElementById("followupButtons");
+      container.innerHTML = Object.keys(t).map(key => `
+        <button type="button" data-followup="${key}" class="followup-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 ${styles[key]} border border-slate-700 transition">
+          ${t[key]}
+        </button>
+      `).join("");
+
+      container.querySelectorAll(".followup-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const type = btn.getAttribute("data-followup");
+          const rule = RESPONSE_RULES[state.currentCategory] || RESPONSE_RULES.general;
+          const msg = rule.followups[state.lang][type];
+          const out = document.getElementById("followupOutput");
+          out.textContent = msg;
+          out.classList.remove("hidden");
+          addChatMessage("bot", msg);
+        });
+      });
+    }
+
+    function addChatMessage(sender, text) {
+      const box = document.getElementById("chatMessages");
+      const t = UI_TEXT[state.lang];
+      const isBot = sender === "bot";
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `flex ${isBot ? "justify-start" : "justify-end"} animate-fade-slide`;
+      msgDiv.innerHTML = `
+        <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+          isBot
+            ? "bg-slate-800/90 text-slate-100 border border-slate-700/80"
+            : "bg-teal-600/90 text-white"
+        }">
+          <span class="block text-[10px] font-bold mb-0.5 ${isBot ? "text-teal-400" : "text-teal-100"}">
+            ${isBot ? t.botName : t.youName}
+          </span>
+          <span>${escapeHtml(text)}</span>
+        </div>
+      `;
+      box.appendChild(msgDiv);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ---- Bilingual Rule-Based Classifier ----
+    function classifyQuery(text) {
+      const t = text.toLowerCase();
+      if (/استقيل|أسيب الشغل|أترك العمل|مشروع خاص|بيزنس|فريلانس|شركتي|quit|resign|startup|own business|freelance/.test(t)) return "career_quit";
+      if (/عرض شغل|شركة تانية|أغير مجالي|شفت كارير|ترقية|وظيفة جديدة|مرتب|job offer|career switch|promotion|new job|salary/.test(t)) return "career_switch";
+      if (/منحة|أدرس بره|بعثة|دراسة بالخارج|scholarship|study abroad/.test(t)) return "travel_study";
+      if (/سفر|أسافر|بره|هجرة|غربة|أوروبا|الخليج|أمريكا|عقد عمل|move abroad|relocate|immigrat|work abroad/.test(t)) return "travel_work";
+      if (/أسيبها|أسيبه|ننفصل|انفصال|طلاق|فسخ خطوبة|علاقة سامة|أنهي علاقة|نرجع|break up|breakup|divorce|end relationship|toxic/.test(t)) return "love_breakup";
+      if (/حب|جواز|خطوبة|مشاعر|أعترف|أتقدم|أرتبط|بحب|confess|crush|marry|propose|feelings|love/.test(t)) return "love_confess";
+      if (/أشتري|عربية|شقة|قسط|تقسيط|قرض|تمويل|موبايل|بيت|buy a car|apartment|installment|loan|mortgage/.test(t)) return "finance_buy";
+      if (/أستثمر|فلوس|ذهب|دهب|بورصة|أسهم|شهادة|أدخر|أحوش|invest|stocks|gold|savings|cash/.test(t)) return "finance_invest";
+      if (/ماجستير|دكتوراه|كلية|جامعة|أحول|دبلومة|دراسات عليا|master|phd|major|college|university|mba/.test(t)) return "learning_degree";
+      if (/أتعلم|برمجة|كورس|لغة|إنجليزي|تصميم|تسويق|مهارة|learn|coding|programming|course|skill|language/.test(t)) return "learning_skill";
+      if (/جيم|دايت|رياضة|أبطل|تدخين|سجاير|أنام|صحة|وزن|عادة|gym|diet|workout|quit smoking|habit|health|sleep/.test(t)) return "health_habit";
+      if (/أسكن لوحدي|أهلي|صاحبي|أصحاب|حدود|أستقل|عيلة|أواجه|move out|live alone|parents|family|boundaries/.test(t)) return "social_family";
+      if (/شغل|عمل|وظيفة|مشروع|job|work|business/.test(t)) return "career_quit";
+      return "general";
+    }
+
+    function pickVariantIndex(text, variantsCount) {
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) {
+        hash = (hash * 31 + text.charCodeAt(i)) % 10000;
+      }
+      return hash % variantsCount;
+    }
+
+    // ---- Render Results & Chart ----
+    function renderChart(doMetrics, dontMetrics) {
+      const ctx = document.getElementById("metricsChart").getContext("2d");
+      if (state.chart) state.chart.destroy();
+      const t = UI_TEXT[state.lang];
+
+      state.chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: t.chartLabels,
+          datasets: [
+            {
+              label: t.chartDo,
+              data: doMetrics,
+              backgroundColor: "rgba(20, 184, 166, 0.78)",
+              borderColor: "rgba(20, 184, 166, 1)",
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              label: t.chartDont,
+              data: dontMetrics,
+              backgroundColor: "rgba(59, 130, 246, 0.78)",
+              borderColor: "rgba(59, 130, 246, 1)",
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: "#cbd5e1",
+                font: { family: state.lang === "en" ? "Inter, sans-serif" : "Cairo, sans-serif", size: 12, weight: "bold" }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#94a3b8", font: { family: state.lang === "en" ? "Inter, sans-serif" : "Cairo, sans-serif", size: 11 } },
+              grid: { color: "rgba(148, 163, 184, 0.08)" }
+            },
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: "#94a3b8", font: { family: state.lang === "en" ? "Inter, sans-serif" : "Cairo, sans-serif", size: 11 } },
+              grid: { color: "rgba(148, 163, 184, 0.08)" }
+            }
+          }
+        }
+      });
+    }
+
+    function displayScenario() {
+      const rule = RESPONSE_RULES[state.currentCategory] || RESPONSE_RULES.general;
+      const lang = state.lang;
+      const t = UI_TEXT[lang];
+      const idx = state.currentVariant % rule.variants.length;
+      const v = rule.variants[idx][lang];
+
+      document.getElementById("resultCategory").textContent = rule.title[lang];
+      document.getElementById("resultVariantBadge").textContent = t.angleLabel(idx + 1, rule.variants.length);
+      document.getElementById("resultTitle").textContent = state.currentQuery;
+
+      document.getElementById("doBadge").textContent = v.do.badge;
+      document.getElementById("doSummary").textContent = v.do.summary;
+      document.getElementById("doWeek").textContent = v.do.week;
+      document.getElementById("doMonths").textContent = v.do.months;
+      document.getElementById("doYears").textContent = v.do.years;
+      document.getElementById("doPro").textContent = v.do.pro;
+      document.getElementById("doCon").textContent = v.do.con;
+
+      document.getElementById("dontBadge").textContent = v.dont.badge;
+      document.getElementById("dontSummary").textContent = v.dont.summary;
+      document.getElementById("dontWeek").textContent = v.dont.week;
+      document.getElementById("dontMonths").textContent = v.dont.months;
+      document.getElementById("dontYears").textContent = v.dont.years;
+      document.getElementById("dontPro").textContent = v.dont.pro;
+      document.getElementById("dontCon").textContent = v.dont.con;
+
+      document.getElementById("botAdviceText").textContent = rule.advice[lang][state.priority];
+      document.getElementById("followupOutput").classList.add("hidden");
+
+      const results = document.getElementById("resultsSection");
+      results.classList.remove("hidden");
+      renderChart(v.do.metrics, v.dont.metrics);
+    }
+
+    function processAutoResponse(query, forcedCategory = null) {
+      const clean = query.trim();
+      if (!clean) {
+        showToast(UI_TEXT[state.lang].emptyInputToast);
+        return;
+      }
+
+      const detectedLang = detectQueryLanguage(clean);
+      if (detectedLang !== state.lang) {
+        applyLanguageUI(detectedLang);
+      }
+
+      const t = UI_TEXT[state.lang];
+      const catId = forcedCategory || classifyQuery(clean);
+      const rule = RESPONSE_RULES[catId] || RESPONSE_RULES.general;
+
+      state.currentCategory = catId;
+      state.currentQuery = clean;
+      state.currentVariant = pickVariantIndex(clean, rule.variants.length);
+
+      addChatMessage("user", clean);
+      addChatMessage("bot", t.classifiedMsg(rule.title[state.lang]));
+
+      displayScenario();
+
+      if (!state.history.length || state.history[0].query !== clean) {
+        state.history.unshift({
+          query: clean,
+          category: catId,
+          lang: state.lang,
+          title: rule.title[state.lang],
+          date: new Date().toLocaleDateString(state.lang === "en" ? "en-US" : "ar-EG", { month: "short", day: "numeric" })
+        });
+        state.history = state.history.slice(0, 25);
+        saveHistory();
+      }
+    }
+
+    function renderHistoryModal() {
+      const list = document.getElementById("historyList");
+      const t = UI_TEXT[state.lang];
+      if (!state.history.length) {
+        list.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">${t.emptyHistory}</div>`;
+        return;
+      }
+
+      list.innerHTML = state.history.map((item, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] text-amber-300 font-semibold">${escapeHtml(item.title)} • ${escapeHtml(item.date)}</div>
+            <div class="text-sm font-bold text-white truncate">${escapeHtml(item.query)}</div>
+          </div>
+          <button type="button" data-idx="${idx}" class="hist-load-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-500/30 shrink-0 transition">
+            ${t.view}
+          </button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".hist-load-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.history[Number(btn.getAttribute("data-idx"))];
+          if (item) {
+            document.getElementById("userQuery").value = item.query;
+            processAutoResponse(item.query, item.category);
+            document.getElementById("historyModal").classList.add("hidden");
+          }
+        });
+      });
+    }
+
+    function resetChat() {
+      document.getElementById("chatMessages").innerHTML = "";
+      document.getElementById("userQuery").value = "";
+      document.getElementById("resultsSection").classList.add("hidden");
+      addChatMessage("bot", UI_TEXT[state.lang].welcome);
+    }
+
+    // ---- Init ----
+    function init() {
+      loadHistory();
+      applyLanguageUI("ar");
+      resetChat();
+
+      // Manual Language Toggle
+      document.getElementById("btnLangToggle").addEventListener("click", () => {
+        const nextLang = state.lang === "ar" ? "en" : "ar";
+        applyLanguageUI(nextLang);
+        if (state.currentQuery) {
+          displayScenario();
+        } else {
+          resetChat();
+        }
+      });
+
+      // Priority buttons
+      document.querySelectorAll(".priority-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.priority = btn.getAttribute("data-priority");
+          document.querySelectorAll(".priority-btn").forEach(b => {
+            b.className = "priority-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800";
+          });
+          btn.className = "priority-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-teal-500/20 border-teal-500/60 text-teal-200";
+          if (state.currentQuery) {
+            const rule = RESPONSE_RULES[state.currentCategory] || RESPONSE_RULES.general;
+            document.getElementById("botAdviceText").textContent = rule.advice[state.lang][state.priority];
+            showToast(UI_TEXT[state.lang].priorityToast);
+          }
+        });
+      });
+
+      // Form submit
+      document.getElementById("autoResponderForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        processAutoResponse(document.getElementById("userQuery").value);
+      });
+
+      // Next angle button
+      document.getElementById("btnNextAngle").addEventListener("click", () => {
+        state.currentVariant += 1;
+        displayScenario();
+        showToast(UI_TEXT[state.lang].angleToast);
+      });
+
+      // Choice buttons
+      document.getElementById("chooseDoBtn").addEventListener("click", () => {
+        const t = UI_TEXT[state.lang];
+        addChatMessage("bot", t.chooseDoMsg);
+        showToast(t.chooseDoToast);
+      });
+      document.getElementById("chooseDontBtn").addEventListener("click", () => {
+        const t = UI_TEXT[state.lang];
+        addChatMessage("bot", t.chooseDontMsg);
+        showToast(t.chooseDontToast);
+      });
+
+      // Copy button
+      document.getElementById("btnCopy").addEventListener("click", async () => {
+        const rule = RESPONSE_RULES[state.currentCategory] || RESPONSE_RULES.general;
+        const lang = state.lang;
+        const t = UI_TEXT[lang];
+        const v = rule.variants[state.currentVariant % rule.variants.length][lang];
+        const text = `${state.currentQuery}\n\n✅ ${t.sc1Title}:\n${v.do.summary}\n\n🛡️ ${t.sc2Title}:\n${v.dont.summary}\n\n💡 ${rule.advice[lang][state.priority]}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(t.copiedToast);
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(t.copiedToast);
+        }
+      });
+
+      // Reset & History modals
+      document.getElementById("btnResetChat").addEventListener("click", resetChat);
+      document.getElementById("btnHistory").addEventListener("click", () => {
+        renderHistoryModal();
+        document.getElementById("historyModal").classList.remove("hidden");
+      });
+      document.getElementById("closeHistoryBtn").addEventListener("click", () => {
+        document.getElementById("historyModal").classList.add("hidden");
+      });
+      document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        state.history = [];
+        saveHistory();
+        renderHistoryModal();
+        showToast(UI_TEXT[state.lang].clearedToast);
+      });
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
